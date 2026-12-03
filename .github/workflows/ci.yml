@@ -119,7 +119,8 @@ jobs:
     # Shareable preview for the owners. Deliberately the presentation build: noindex + nofollow, so it never
     # competes with ferienwohnung-ascher.de in search. GitHub Pages ignores .htaccess (no redirects/headers),
     # which is why production stays on one.com.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Active once Pages is available for this repo (public repo or paid plan) and the variable PAGES_ENABLED=true is set.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
