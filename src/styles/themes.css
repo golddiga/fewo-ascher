@@ -102,7 +102,7 @@ html[data-theme='modern'] {
   --hero-overlay: linear-gradient(160deg, rgb(0 96 122 / 50%) 0%, rgb(0 47 69 / 40%) 45%, rgb(0 47 69 / 90%) 100%);
   --wave-h: clamp(28px, 5vw, 64px);
   --eyebrow-color: var(--sea-700);
-  --sea-bg: linear-gradient(135deg, #00607a 0%, #002f45 70%);
+  --sea-bg: linear-gradient(180deg, #002f45 0%, #00506a 55%, #00607a 100%); /* oben = Wellenfarbe, sonst Kante */
 }
 html[data-theme='modern'] h1 {
   font-size: clamp(2.4rem, 6vw, 4.2rem);
