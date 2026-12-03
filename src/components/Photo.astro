@@ -1,0 +1,33 @@
+---
+import type { ImageMetadata } from 'astro';
+import { photoVariants } from './photo';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  width: number;
+  widths: number[];
+  sizes: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'auto';
+  class?: string;
+}
+const { src, alt, width, widths, sizes, loading = 'lazy', fetchpriority, class: cls } = Astro.props;
+const v = await photoVariants(src, width, widths);
+---
+
+<picture>
+  <source type="image/avif" srcset={v.avif.srcSet.attribute} sizes={sizes} />
+  <img
+    src={v.webp.src}
+    srcset={v.webp.srcSet.attribute}
+    sizes={sizes}
+    alt={alt}
+    width={v.width}
+    height={v.height}
+    loading={loading}
+    decoding={loading === 'eager' ? 'sync' : 'async'}
+    fetchpriority={fetchpriority}
+    class={cls}
+  />
+</picture>

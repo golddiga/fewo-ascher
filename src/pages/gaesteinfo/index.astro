@@ -1,0 +1,185 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import EmergencyBox from '../../components/guest/EmergencyBox.astro';
+import PlaceList from '../../components/guest/PlaceList.astro';
+import { km } from '../../components/guest/format';
+import { categories, verifiedAt } from '../../data/gaesteinfo';
+import { spokes } from '../../data/gaesteinfo-pages';
+import { site } from '../../data/site';
+import { linkList, placeList } from '../../data/schema';
+
+const stand = new Date(verifiedAt).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+const byId = (id: string) => categories.find((c) => c.id === id)!;
+const hubOnly = ['service', 'freizeit'].map(byId);
+---
+
+<Base
+  title="Gäste-Info Ribnitz-Damgarten: Ärzte, Apotheken, Einkaufen"
+  description="Ärzte, Apotheken, Krankenhaus, Supermärkte, Restaurants, Bahnhof und Notrufnummern in Ribnitz-Damgarten – geprüft, mit Entfernung von der Ferienwohnung Ascher."
+  breadcrumbs={[{ name: 'Gäste-Info', href: '/gaesteinfo/' }]}
+  pageType="CollectionPage"
+  dateModified={verifiedAt}
+  about={{ '@type': 'City', name: site.city }}
+  mainEntity={linkList('Gäste-Info nach Themen', spokes.map((s) => ({ name: s.h1, href: `/gaesteinfo/${s.slug}/` })))}
+  jsonLd={hubOnly.map((c) => placeList(c.heading, c.places))}
+>
+  <section class="section intro">
+    <div class="wrap">
+      <p class="eyebrow">Gäste-Info</p>
+      <h1>Gäste-Info Ribnitz-Damgarten: Ärzte, Apotheken &amp; Alltag</h1>
+      <p class="lead">
+        Alles Wichtige für Ihren Aufenthalt in {site.city} – von Gastgebern zusammengestellt, die hier zu Hause sind.
+        Unsere Ferienwohnung liegt im Ortsteil {site.district}: Apotheke, Hausarzt, Zahnarzt, Supermarkt, Bäcker und
+        Geldautomat erreichen Sie von hier in wenigen Gehminuten.
+      </p>
+      <p class="stand">Geprüft: {stand} · Entfernungen Luftlinie ab der {site.street}</p>
+    </div>
+  </section>
+
+  <section class="section emergency-wrap" id="notfall">
+    <div class="wrap">
+      <EmergencyBox />
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="themen-title">
+    <div class="wrap">
+      <h2 id="themen-title">Die Gäste-Info nach Themen</h2>
+      <ul class="hubs">
+        {
+          spokes.map((s) => {
+            const places = s.sections.flatMap((id) => byId(id).places);
+            const top = s.sections.length && byId(s.sections[0]!).places.slice(0, 3);
+            return (
+              <li class="card hub">
+                <h3>
+                  <a href={`/gaesteinfo/${s.slug}/`}>{s.h1}</a>
+                </h3>
+                <p>{s.context[0]}</p>
+                {top && (
+                  <ul class="top3">
+                    {top.map((p) => (
+                      <li>
+                        <span>{p.name}</span>
+                        {km(p.distanceKm) && <small>{km(p.distanceKm)}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <a class="all" href={`/gaesteinfo/${s.slug}/`}>
+                  Alle {places.length} Einträge: {s.nav} ›
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    hubOnly.map((c, i) => (
+      <section class:list={['section', i % 2 === 1 && 'section--tint']} id={c.id} aria-labelledby={`${c.id}-title`}>
+        <div class="wrap">
+          <h2 id={`${c.id}-title`}>{c.heading}</h2>
+          <p class="cat-intro">{c.intro}</p>
+          <PlaceList places={c.places} />
+          {c.links?.map((l) => (
+            <p class="more-link">
+              <a href={l.href}>{l.label} ›</a>
+            </p>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section">
+    <div class="wrap prose">
+      <h2>Hinweis zu den Angaben</h2>
+      <p>
+        Stand: {stand}. Wir haben alle Einträge sorgfältig mit den Websites der Anbieter und öffentlichen Verzeichnissen
+        abgeglichen. Öffnungszeiten und Sprechstunden ändern sich aber – bitte rufen Sie vor einem Besuch kurz an. Alle
+        Angaben ohne Gewähr. Fehlt etwas oder hat sich etwas geändert? <a href="/kontakt/">Sagen Sie uns gern Bescheid</a>.
+      </p>
+      <p>
+        Mehr Ideen für Ihren Urlaub finden Sie unter <a href="/umgebung/">Umgebung &amp; Ausflugsziele</a>, den Weg zu uns
+        unter <a href="/anfahrt/">Anfahrt</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+  }
+  .stand {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .emergency-wrap {
+    padding-top: 0;
+  }
+  .hubs {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  }
+  .hub {
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .hub h3 {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+  .hub h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .hub p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .top3 {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .top3 li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.93rem;
+  }
+  .top3 small {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .all {
+    margin-top: auto;
+    font-weight: 650;
+  }
+  .cat-intro {
+    color: var(--muted);
+    max-width: 46rem;
+  }
+  .more-link {
+    margin-top: 1.25rem;
+    font-weight: 600;
+  }
+</style>

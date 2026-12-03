@@ -1,0 +1,149 @@
+/*
+ * Design-Varianten. Aktiv ist die Variante aus dem Build-Flag THEME (siehe src/data/theme.ts):
+ *   maritim (Standard) · elegant · modern
+ * Alle Varianten überschreiben nur Tokens aus global.css; Markup bleibt identisch.
+ */
+
+/* ───────────── ELEGANT: ruhig, hochwertig, Bernstein als feines Bronze ───────────── */
+html[data-theme='elegant'] {
+  --sea-900: #1c2b39;
+  --sea-700: #2f4a5e;
+  --sea-500: #5a7d93;
+  --sea-300: #a9bccb;
+  --sea-100: #eaeef1;
+  --sand-50: #faf8f4;
+  --sand-100: #f1ece3;
+  --sand-300: #d9cdb8;
+  --amber-300: #d8bd85;
+  --accent: #7a5c24;
+  --ink: #1f2a33;
+  --muted: #5a6670;
+  --line: #e3ddd2;
+
+  --heading-weight: 400;
+  --heading-tracking: 0;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --shadow: 0 1px 2px rgb(28 43 57 / 5%), 0 6px 18px rgb(28 43 57 / 5%);
+  --btn-radius: 2px;
+  --btn-bg: var(--sea-900);
+  --btn-bg-hover: var(--sea-700);
+  --btn-fg: var(--sand-50);
+  --btn-shadow: none;
+  --hero-overlay: linear-gradient(180deg, rgb(28 43 57 / 0%) 0%, rgb(28 43 57 / 28%) 45%, rgb(18 28 38 / 80%) 100%);
+  --wave-h: 12px;
+  --sea-bg: var(--sea-900);
+}
+html[data-theme='elegant'] .eyebrow {
+  letter-spacing: 0.24em;
+  font-weight: 600;
+}
+html[data-theme='elegant'] .eyebrow::before {
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+}
+html[data-theme='elegant'] h1 {
+  font-weight: 350;
+}
+html[data-theme='elegant'] .btn {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.95rem 1.6rem;
+}
+html[data-theme='elegant'] .checklist li::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%237a5c24'%3E%3Cpath d='M8.2 13.6 4.6 10l-1.2 1.2 4.8 4.8 9-9-1.2-1.2z'/%3E%3C/svg%3E") center / 0.7rem no-repeat;
+  border: 1px solid var(--accent);
+  box-shadow: none;
+}
+html[data-theme='elegant'] .section--sea {
+  background: var(--sea-900);
+}
+html[data-theme='elegant'] .section--tint {
+  background: var(--sand-100);
+}
+html[data-theme='elegant'] .card {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+
+/* ───────────── MODERN: kräftig, verspielt, Türkis + Sonnen-Bernstein + Koralle ───────────── */
+html[data-theme='modern'] {
+  --sea-900: #002f45;
+  --sea-700: #00607a;
+  --sea-500: #00a3b4;
+  --sea-300: #7fd8e0;
+  --sea-100: #d9f4f6;
+  --sand-50: #fffdf8;
+  --sand-100: #fff3dc;
+  --sand-300: #ffd99a;
+  --amber-300: #ffd166;
+  --amber-400: #ffc145;
+  --amber-500: #ffb627;
+  --shell-400: #ff7a59;
+  --accent: #c23d1a;
+  --ink: #0f2733;
+  --muted: #4a5a63;
+  --line: #e9e4d8;
+
+  --font-heading: var(--font-body);
+  --heading-weight: 800;
+  --heading-tracking: -0.035em;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 2px 4px rgb(0 47 69 / 6%), 0 14px 34px rgb(0 47 69 / 12%);
+  --btn-radius: 14px;
+  --btn-bg: linear-gradient(135deg, #ffd166 0%, #ff9f1c 100%);
+  --btn-bg-hover: linear-gradient(135deg, #ffc145 0%, #f58a07 100%);
+  --btn-fg: #002f45;
+  --btn-shadow: 0 8px 22px rgb(255 159 28 / 40%);
+  --hero-overlay: linear-gradient(160deg, rgb(0 96 122 / 50%) 0%, rgb(0 47 69 / 40%) 45%, rgb(0 47 69 / 90%) 100%);
+  --wave-h: clamp(28px, 5vw, 64px);
+  --eyebrow-color: var(--sea-700);
+  --sea-bg: linear-gradient(135deg, #00607a 0%, #002f45 70%);
+}
+html[data-theme='modern'] h1 {
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1.02;
+}
+html[data-theme='modern'] .eyebrow {
+  background: var(--sea-100);
+  padding: 0.3rem 0.8rem 0.3rem 0.55rem;
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+}
+html[data-theme='modern'] .hero .eyebrow {
+  background: rgb(255 255 255 / 16%);
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
+html[data-theme='modern'] .btn {
+  font-weight: 750;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+html[data-theme='modern'] .btn:hover {
+  transform: translateY(-2px);
+}
+html[data-theme='modern'] .section--tint {
+  background:
+    radial-gradient(circle at 8% 20%, rgb(0 163 180 / 10%) 0, transparent 30%),
+    radial-gradient(circle at 92% 85%, rgb(255 122 89 / 10%) 0, transparent 30%),
+    var(--sand-100);
+}
+html[data-theme='modern'] .checklist li::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23ffffff'%3E%3Cpath d='M8.2 13.6 4.6 10l-1.2 1.2 4.8 4.8 9-9-1.2-1.2z'/%3E%3C/svg%3E")
+      center / 0.75rem no-repeat,
+    linear-gradient(135deg, #00a3b4, #00607a);
+  box-shadow: 0 2px 6px rgb(0 96 122 / 30%);
+}
+html[data-theme='modern'] .price {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}

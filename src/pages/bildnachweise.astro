@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { credits } from '../data/credits';
+
+// Only list credits for images that actually exist in src/assets/umgebung.
+const files = Object.keys(import.meta.glob('../assets/umgebung/*.jpg')).map((p) => p.split('/').pop());
+const used = Object.values(credits).filter((c) => files.includes(c.file));
+---
+
+<Base
+  title="Bildnachweise | Ferienwohnung Ascher"
+  description="Bildnachweise und Lizenzangaben für die auf ferienwohnung-ascher.de verwendeten Fotos."
+  breadcrumbs={[{ name: 'Bildnachweise', href: '/bildnachweise/' }]}
+>
+  <section class="section page">
+    <div class="wrap prose">
+      <h1>Bildnachweise</h1>
+      <p>Die Fotos der Ferienwohnungen und des Hauses stammen von Familie Ascher.</p>
+      <p>
+        Die Landschafts- und Ausflugsfotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Die Bilder
+        wurden für diese Website zugeschnitten und komprimiert.
+      </p>
+      <ul class="list">
+        {
+          used.map((c) => (
+            <li>
+              <strong>{c.title}</strong> – Foto: {c.author}, Quelle: <a href={c.source} rel="noopener">Wikimedia Commons</a>,
+              Lizenz: {c.licenseUrl ? <a href={c.licenseUrl} rel="noopener license">{c.license}</a> : c.license}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: 2rem;
+  }
+  .list li {
+    margin-bottom: 0.75rem;
+  }
+</style>

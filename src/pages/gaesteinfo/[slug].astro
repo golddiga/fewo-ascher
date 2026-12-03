@@ -1,0 +1,176 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import EmergencyBox from '../../components/guest/EmergencyBox.astro';
+import PlaceList from '../../components/guest/PlaceList.astro';
+import { categories, verifiedAt } from '../../data/gaesteinfo';
+import { spokes, type Spoke } from '../../data/gaesteinfo-pages';
+import { site } from '../../data/site';
+import { faq, placeList } from '../../data/schema';
+
+export function getStaticPaths() {
+  return spokes.map((spoke) => ({ params: { slug: spoke.slug }, props: { spoke } }));
+}
+interface Props {
+  spoke: Spoke;
+}
+const { spoke } = Astro.props;
+const sections = spoke.sections.map((id) => categories.find((c) => c.id === id)!);
+const related = spoke.related.map((s) => spokes.find((x) => x.slug === s)!);
+const stand = new Date(verifiedAt).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+// FAQ-Fragen als mainEntity (FAQPage); Einträge als neutrale Place-Listen.
+const jsonLd = sections.map((c) => placeList(c.heading, c.places));
+---
+
+<Base
+  title={spoke.title}
+  description={spoke.description}
+  breadcrumbs={[
+    { name: 'Gäste-Info', href: '/gaesteinfo/' },
+    { name: spoke.nav, href: `/gaesteinfo/${spoke.slug}/` },
+  ]}
+  jsonLd={jsonLd}
+  pageType="FAQPage"
+  dateModified={verifiedAt}
+  about={{ '@type': 'City', name: site.city }}
+  mainEntity={faq(spoke.faq)}
+>
+  <section class="section intro">
+    <div class="wrap">
+      <p class="eyebrow">Gäste-Info {site.city}</p>
+      <h1>{spoke.h1}</h1>
+      <div class="context">
+        {spoke.context.map((p, i) => <p class:list={[i === 0 && 'lead']}>{p}</p>)}
+      </div>
+      <p class="stand">Geprüft: {stand} · Entfernungen Luftlinie ab der Ferienwohnung, {site.street}</p>
+    </div>
+  </section>
+
+  {
+    spoke.emergency.length > 0 && (
+      <section class="section emergency-wrap">
+        <div class="wrap">
+          <EmergencyBox only={spoke.emergency} title="Wichtige Nummern" />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    sections.map((c, i) => (
+      <section class:list={['section', i % 2 === 0 && 'section--tint']} id={c.id} aria-labelledby={`${c.id}-title`}>
+        <div class="wrap">
+          <h2 id={`${c.id}-title`}>{c.heading}</h2>
+          {sections.length > 1 && <p class="cat-intro">{c.intro}</p>}
+          <PlaceList places={c.places} />
+          {c.links && (
+            <ul class="links">
+              {c.links.map((l) =>
+                l.href.startsWith('/') ? (
+                  <li>
+                    <a href={l.href}>{l.label} ›</a>
+                  </li>
+                ) : (
+                  <li>
+                    <a href={l.href} rel="noopener" target="_blank">
+                      {l.label} ↗
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="wrap grid-2 top">
+      <div>
+        <h2 id="faq-title">Häufige Fragen unserer Gäste</h2>
+        <dl class="faq">
+          {
+            spoke.faq.map((f) => (
+              <div>
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <nav aria-labelledby="mehr-title" class="more card">
+        <h2 id="mehr-title">Mehr Gäste-Info</h2>
+        <ul>
+          {
+            related.map((r) => (
+              <li>
+                <a href={`/gaesteinfo/${r.slug}/`}>{r.h1}</a>
+              </li>
+            ))
+          }
+          <li><a href="/gaesteinfo/">Alle Infos für Gäste in Ribnitz-Damgarten</a></li>
+        </ul>
+        <p>
+          Sie suchen noch eine Unterkunft? Unsere <a href="/wohnungen/">Ferienwohnungen in Ribnitz-Damgarten</a> liegen
+          zentral in Damgarten – ab 55 € pro Nacht.
+        </p>
+      </nav>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+  }
+  .context {
+    max-width: 46rem;
+  }
+  .stand {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .emergency-wrap {
+    padding-top: 0;
+  }
+  .cat-intro {
+    color: var(--muted);
+    max-width: 46rem;
+  }
+  .links {
+    margin-top: 1.25rem;
+    padding-left: 1.2rem;
+  }
+  .top {
+    align-items: start;
+  }
+  .faq {
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .faq dt {
+    font-weight: 700;
+    color: var(--sea-900);
+    margin-bottom: 0.3rem;
+  }
+  .faq dd {
+    margin: 0;
+  }
+  .more {
+    padding: 1.5rem;
+  }
+  .more h2 {
+    font-size: 1.3rem;
+  }
+  .more ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+</style>

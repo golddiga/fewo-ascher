@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base
+  title="Impressum | Ferienwohnung Ascher Ribnitz-Damgarten"
+  description="Impressum der Ferienwohnung Ascher, Schillstraße 12, 18311 Ribnitz-Damgarten."
+  breadcrumbs={[{ name: 'Impressum', href: '/impressum/' }]}
+>
+  <section class="section page">
+    <div class="wrap prose">
+      <h1>Impressum</h1>
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p>
+        {site.name}<br />
+        Inhaber: {site.owners}<br />
+        {site.street}<br />
+        {site.postalCode} {site.city}
+      </p>
+      <h2>Kontakt</h2>
+      <p>
+        Telefon: <a href={`tel:${site.phoneIntl}`}>{site.phone}</a><br />
+        Mobil: <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a><br />
+        E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+      <h2>Haftung für Links</h2>
+      <p>
+        Unsere Website enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die
+        Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden
+        von Rechtsverletzungen werden wir derartige Links umgehend entfernen.
+      </p>
+      <h2>Bildnachweise</h2>
+      <p>Die Fotos der Ferienwohnungen sind Eigentum der Familie Ascher. Nachweise für Fotos Dritter finden Sie unter <a href="/bildnachweise/">Bildnachweise</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: 2rem;
+  }
+</style>

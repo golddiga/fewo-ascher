@@ -1,0 +1,332 @@
+---
+import Logo from './Logo.astro';
+import { flats } from '../data/site';
+import { spokes } from '../data/gaesteinfo-pages';
+
+type Item = { href: string; label: string; children?: { href: string; label: string }[] };
+const nav: Item[] = [
+  {
+    href: '/wohnungen/',
+    label: 'Wohnungen',
+    children: [
+      { href: '/wohnungen/', label: 'Übersicht & Preise' },
+      ...flats.map((f) => ({ href: `/wohnungen/${f.slug}/`, label: f.name })),
+    ],
+  },
+  {
+    href: '/gaesteinfo/',
+    label: 'Gäste-Info',
+    children: [
+      { href: '/gaesteinfo/', label: 'Übersicht & Notfallnummern' },
+      ...spokes.map((s) => ({ href: `/gaesteinfo/${s.slug}/`, label: s.nav })),
+    ],
+  },
+  { href: '/umgebung/', label: 'Umgebung' },
+  { href: '/anfahrt/', label: 'Anfahrt' },
+  { href: '/kontakt/', label: 'Kontakt' },
+];
+const path = Astro.url.pathname;
+const inSection = (href: string) => href !== '/' && path.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <Logo />
+      <span>
+        <strong>Ferienwohnung Ascher</strong>
+        <small>Ribnitz-Damgarten · Ostsee<span class="visually-hidden"> – zur Startseite</span></small>
+      </span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="hauptmenue">
+      <span class="visually-hidden">Menü</span>
+      <span class="burger" aria-hidden="true"></span>
+    </button>
+    <nav id="hauptmenue" class="nav" aria-label="Hauptnavigation">
+      <ul class="lvl1">
+        {
+          nav.map((item, i) => (
+            <li class:list={[item.children && 'has-sub', inSection(item.href) && 'in-section']}>
+              <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+              {item.children && (
+                <>
+                  <button class="sub-toggle" type="button" aria-expanded="false" aria-controls={`sub-${i}`}>
+                    <span class="visually-hidden">Untermenü {item.label}</span>
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+                      <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                  <ul class="sub" id={`sub-${i}`}>
+                    {item.children.map((c) => (
+                      <li>
+                        <a href={c.href} aria-current={path === c.href ? 'page' : undefined}>
+                          {c.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </li>
+          ))
+        }
+        <li><a class="btn btn--primary nav-cta" href="/kontakt/#anfrage">Jetzt anfragen</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.getElementById('hauptmenue');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('is-open', !open);
+  });
+
+  const toggles = [...document.querySelectorAll<HTMLButtonElement>('.sub-toggle')];
+  const closeAll = (except?: HTMLButtonElement) =>
+    toggles.forEach((t) => t !== except && t.setAttribute('aria-expanded', 'false'));
+  toggles.forEach((t) =>
+    t.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = t.getAttribute('aria-expanded') === 'true';
+      closeAll(t);
+      t.setAttribute('aria-expanded', String(!open));
+    }),
+  );
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.has-sub')) closeAll();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const open = toggles.find((t) => t.getAttribute('aria-expanded') === 'true');
+      closeAll();
+      open?.focus();
+    }
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(251 248 242 / 92%);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.25rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--sea-900);
+  }
+  .brand strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-weight: var(--heading-weight);
+    font-size: 1.2rem;
+    line-height: 1.1;
+  }
+  .brand small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lvl1 {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  .lvl1 > li {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .nav a:not(.btn) {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .nav a:not(.btn):hover {
+    background: var(--sand-100);
+    color: var(--sea-900);
+  }
+  .nav a[aria-current='page']:not(.btn),
+  .nav .in-section > a:not(.btn) {
+    color: var(--accent);
+  }
+  .has-sub > a {
+    padding-right: 0.2rem;
+  }
+  .sub-toggle {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .sub-toggle svg {
+    transition: transform 0.15s;
+  }
+  .sub-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .sub {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 15rem;
+    padding: 0.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .sub a:not(.btn) {
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .sub-toggle[aria-expanded='true'] + .sub {
+    display: block;
+  }
+  @media (hover: hover) and (min-width: 1081px) {
+    .has-sub:hover > .sub,
+    .has-sub:focus-within > .sub {
+      display: block;
+    }
+  }
+  .nav-cta {
+    margin-left: 0.5rem;
+    padding: 0.6rem 1.1rem;
+  }
+  .menu-toggle {
+    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .burger,
+  .burger::before,
+  .burger::after {
+    display: block;
+    width: 1.4rem;
+    height: 2px;
+    background: var(--sea-900);
+    position: relative;
+    margin: auto;
+    transition: transform 0.2s;
+  }
+  .burger::before,
+  .burger::after {
+    content: '';
+    position: absolute;
+  }
+  .burger::before {
+    top: -7px;
+  }
+  .burger::after {
+    top: 7px;
+  }
+  [aria-expanded='true'] .burger {
+    background: transparent;
+  }
+  [aria-expanded='true'] .burger::before {
+    transform: translateY(7px) rotate(45deg);
+  }
+  [aria-expanded='true'] .burger::after {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 1080px) {
+    .menu-toggle {
+      display: block;
+    }
+    .nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto 0;
+      background: var(--sand-50);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .nav.is-open {
+      display: block;
+    }
+    .nav.is-open {
+      max-height: calc(100vh - 4.25rem);
+      overflow-y: auto;
+    }
+    .lvl1 {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0.75rem var(--gutter) 1.25rem;
+    }
+    .lvl1 > li {
+      flex-wrap: wrap;
+    }
+    .lvl1 > li > a:not(.btn) {
+      flex: 1;
+    }
+    .nav a:not(.btn) {
+      padding: 0.85rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+    .sub-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .sub {
+      position: static;
+      flex-basis: 100%;
+      min-width: 0;
+      box-shadow: none;
+      border: 0;
+      border-left: 2px solid var(--sand-300);
+      border-radius: 0;
+      margin: 0 0 0.5rem 0.5rem;
+      padding: 0 0 0 0.5rem;
+      background: transparent;
+    }
+    .sub a:not(.btn) {
+      white-space: normal;
+      padding: 0.6rem 0.5rem;
+    }
+    .nav-cta {
+      margin: 0.5rem 0 0;
+      justify-content: center;
+    }
+  }
+</style>

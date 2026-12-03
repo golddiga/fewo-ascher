@@ -1,0 +1,231 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import CreditImage from '../components/CreditImage.astro';
+import { site } from '../data/site';
+import { abs } from '../data/schema';
+
+import ostsee from '../assets/umgebung/ostsee-himmel-dierhagen.jpg';
+import bodden from '../assets/umgebung/boddenlandschaft-saaler-bodden.jpg';
+import segeln from '../assets/umgebung/segeln-saaler-bodden.jpg';
+import bernstein from '../assets/umgebung/deutsches-bernsteinmuseum.jpg';
+
+const ausflugsziele = [
+  {
+    name: 'Deutsches Bernsteinmuseum',
+    ort: 'Ribnitz-Damgarten',
+    text: 'Das Museum im ehemaligen Klarissenkloster zeigt die Welt des „Ostseegolds“ – ein Muss bei schlechtem Wetter.',
+    url: 'https://www.deutsches-bernsteinmuseum.de/',
+  },
+  {
+    name: 'Ostsee-Schmuck Schaumanufaktur',
+    ort: 'Ribnitz-Damgarten',
+    text: 'Große Bernstein-Verkaufsausstellung mit Rundgang durch die Schmuckproduktion.',
+    url: 'https://www.ostseeschmuck.de/',
+  },
+  {
+    name: 'Bodden-Therme',
+    ort: 'Ribnitz-Damgarten',
+    text: 'Sport- und Erlebnisbad mit Saunalandschaft – Erholung zu jeder Jahreszeit.',
+    url: 'https://www.bodden-therme.de/',
+  },
+  {
+    name: 'Freilichtmuseum Klockenhagen',
+    ort: 'Klockenhagen',
+    text: 'Bauernhäuser, Gärten, Felder und Tiere aus rund 300 Jahren Kulturgeschichte Mecklenburgs.',
+    url: 'https://freilichtmuseum-klockenhagen.de/',
+  },
+  {
+    name: 'Vogelpark Marlow',
+    ort: 'Marlow',
+    text: 'Ein Erlebnis für die ganze Familie mit zahlreichen Vogelarten aus aller Welt.',
+    url: 'https://vogelpark-marlow.de/',
+  },
+  {
+    name: 'Boddenrundfahrten',
+    ort: 'Nationalpark Vorpommersche Boddenlandschaft',
+    text: 'Mit dem Schiff über die Boddengewässer in den Nationalpark.',
+    url: 'https://www.boddenschifffahrt.de/',
+  },
+  {
+    name: 'Ozeaneum Stralsund',
+    ort: 'Stralsund',
+    text: 'Lebensgroße Walmodelle, Großaquarien und ein Aquarientunnel in der Hansestadt.',
+    url: 'https://www.deutsches-meeresmuseum.de/museumsstandorte/ozeaneum/ihr-besuch',
+  },
+  {
+    name: 'Zoo Rostock',
+    ort: 'Rostock',
+    text: 'Über 1.700 Tiere in rund 250 Arten – ein Tagesausflug in die Hansestadt.',
+    url: 'https://www.zoo-rostock.de/',
+  },
+  {
+    name: 'Karls Erlebnis-Dorf',
+    ort: 'Rövershagen',
+    text: 'Erdbeerhof mit Spielplätzen, Fahrgeschäften und Hofladen – ideal mit Kindern.',
+    url: 'https://karls.de/',
+  },
+  {
+    name: 'Insel Rügen',
+    ort: 'Rügen',
+    text: 'Kreideküste mit Königsstuhl, Kap Arkona und Ausflüge nach Hiddensee.',
+    url: 'https://www.ruegen.de/',
+  },
+];
+
+// Ausflugsziele als TouristAttraction-Liste; Ort als neutraler Place, weil nicht jeder "ort" eine Gemeinde ist.
+const attractions = {
+  '@type': 'ItemList',
+  name: 'Ausflugsziele in und um Ribnitz-Damgarten',
+  numberOfItems: ausflugsziele.length,
+  itemListElement: ausflugsziele.map((z, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'TouristAttraction',
+      name: z.name,
+      description: z.text,
+      url: z.url,
+      containedInPlace: { '@type': 'Place', name: z.ort },
+    },
+  })),
+  url: abs('/umgebung/#ausflugsziele'),
+};
+---
+
+<Base
+  title="Umgebung Ribnitz-Damgarten: Ostsee, Bodden & Ausflugsziele"
+  description="Ausflugsziele rund um Ribnitz-Damgarten: Ostseestrände am Fischland, Saaler Bodden, Bernsteinmuseum, Vogelpark Marlow, Klockenhagen, Rostock, Stralsund und Rügen."
+  ogImage={segeln}
+  ogImageAlt="Segelboote auf dem Saaler Bodden vor Ribnitz-Damgarten"
+  breadcrumbs={[{ name: 'Umgebung', href: '/umgebung/' }]}
+  mainEntity={attractions}
+>
+  <section class="section intro">
+    <div class="wrap grid-2">
+      <div>
+        <p class="eyebrow">Umgebung</p>
+        <h1>Ribnitz-Damgarten: Tor zum Fischland und zur Boddenlandschaft</h1>
+        <p class="lead">
+          Ribnitz-Damgarten liegt zwischen den Hansestädten Rostock und Stralsund am Südufer der mit der Ostsee
+          verbundenen Boddenkette – ein idealer Ausgangspunkt für Rad-, Wander- und Autotouren.
+        </p>
+        <p>
+          Städtische Kultur, ländliche Idylle und Natur pur machen die Region zu einem Urlaubsziel für jede Jahreszeit.
+          Von unseren <a href="/wohnungen/">Ferienwohnungen</a> erreichen Sie die Ostsee in ca. {site.distanceToBalticKm} km.
+        </p>
+      </div>
+      <CreditImage src={segeln} creditKey="segeln-saaler-bodden" alt="Segelboote auf dem Saaler Bodden vor Ribnitz-Damgarten" loading="eager" />
+    </div>
+  </section>
+
+  <section class="section section--tint" id="ostsee" aria-labelledby="ostsee-title">
+    <div class="wrap grid-2">
+      <CreditImage src={ostsee} creditKey="ostsee-himmel-dierhagen" alt="Ostsee und Strand bei Dierhagen unter Sommerwolken" />
+      <div>
+        <h2 id="ostsee-title">Ostsee & Strände</h2>
+        <p>
+          Die feinsandigen Strände des Fischlands mit Dierhagen, Wustrow und Ahrenshoop sind nur eine kurze Fahrt
+          entfernt. Baden im Meer, Segeln und Surfen, Radfahren und Wandern – an Sommertagen ist für jeden etwas dabei.
+        </p>
+        <p>
+          Besonders schön: Der Rad- und Wanderweg vom Ortsteil Langendamm führt direkt am Saaler Bodden entlang und
+          erreicht bei Neuhaus die Ostsee – weit weg vom Lärm der großen Straße.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bodden" aria-labelledby="bodden-title">
+    <div class="wrap grid-2">
+      <div>
+        <h2 id="bodden-title">Natur: Bodden, Moor und Recknitztal</h2>
+        <p>
+          Nördlich der Stadt beginnt der Nationalpark Vorpommersche Boddenlandschaft. Im Westen schließen sich das
+          Ribnitzer Große Moor und die Rostocker Heide an, im Süden das Recknitztal. Alle Gebiete stehen unter
+          Naturschutz und bieten seltenen Pflanzen- und Tierarten einen Lebensraum.
+        </p>
+        <p>
+          Mehrmals im Jahr treffen sich Freizeit- und Wettkampfsegler auf dem Bodden. In beiden Stadtteilen gibt es
+          Liegeplätze für Boote, im Hafen Damgarten außerdem einen Wasserwander-Rastplatz.
+        </p>
+      </div>
+      <CreditImage src={bodden} creditKey="boddenlandschaft-saaler-bodden" alt="Schilfinseln und Wasserläufe im Saaler Bodden" />
+    </div>
+  </section>
+
+  <section class="section section--tint" id="ausflugsziele" aria-labelledby="ziele-title">
+    <div class="wrap">
+      <h2 id="ziele-title">Ausflugsziele in und um Ribnitz-Damgarten</h2>
+      <div class="ziele-top">
+        <CreditImage src={bernstein} creditKey="deutsches-bernsteinmuseum" alt="Bernsteinexponate im Deutschen Bernsteinmuseum Ribnitz-Damgarten" sizes="(min-width: 56rem) 24rem, 100vw" />
+        <p class="lead">
+          Ob Regentag oder Sonnenschein: Rund um {site.city} warten Museen, Tierparks, Thermen und die Hansestädte
+          Rostock und Stralsund. Hier unsere Empfehlungen für Ihren Urlaub.
+        </p>
+      </div>
+      <ul class="ziele">
+        {
+          ausflugsziele.map((z) => (
+            <li class="card">
+              <h3>{z.name}</h3>
+              <p class="ort">{z.ort}</p>
+              <p>{z.text}</p>
+              <a href={z.url} rel="noopener" target="_blank">
+                Website öffnen<span class="visually-hidden"> ({z.name}, neues Fenster)</span> ↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p>Hunger nach dem Ausflug? Unsere <a href="/gaesteinfo/restaurants/">Restaurant-Tipps für Ribnitz-Damgarten</a>. Praktisches für den Alltag – Apotheken, Ärzte, Einkaufen und Bahnhof – finden Sie in der <a href="/gaesteinfo/">Gäste-Info</a>.</p>
+      <p class="credit">Quelle Ortsbeschreibung: Stadt Ribnitz-Damgarten (<a href="https://www.ribnitz-damgarten.de/" rel="noopener">ribnitz-damgarten.de</a>).</p>
+    </div>
+  </section>
+
+  <CtaBand title="Ihr Ausgangspunkt für Ostsee und Bodden" />
+</Base>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+  }
+  .ziele-top {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .ziele {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+  .ziele li {
+    padding: 1.25rem 1.25rem 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .ziele h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.1rem;
+  }
+  .ziele .ort {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .ziele p {
+    font-size: 0.95rem;
+  }
+  .ziele a {
+    margin-top: auto;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,174 @@
+name: CI / Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  build:
+    name: Check, build, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Security audit (prod + dev, fail on high)
+        run: npm audit --audit-level=high
+
+      # Astro caches optimised images here; key on the source images so unchanged photos are never re-encoded.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**') }}
+          restore-keys: astro-assets-
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate HTML
+        run: npm run validate:html
+
+      - name: SEO & link tests (dead links, orphans, sitemap, meta, JSON-LD)
+        run: npm test
+
+      - name: Accessibility (axe-core, WCAG 2.2 AA, every page at mobile + desktop width)
+        run: npm run test:a11y
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Deploy to one.com
+    needs: build
+    # Only from main, only after green checks, only once hosting secrets are configured (Settings → Variables: DEPLOY_ENABLED=true).
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://ferienwohnung-ascher.de/
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload (rsync, delete stale files)
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          REMOTE_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          rsync -az --delete --checksum \
+            -e "ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes" \
+            dist/ "$USER@$HOST:$REMOTE_PATH/"
+
+      - name: Smoke test live site
+        run: |
+          for path in / /wohnungen/ /wohnungen/christel/ /wohnungen/bungalow/ /umgebung/ /kontakt/ /anfahrt/ /impressum/ /datenschutz/ /sitemap-index.xml /robots.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://ferienwohnung-ascher.de$path")
+            echo "$code $path"; [ "$code" = 200 ]
+          done
+          # Legacy + host redirects must be single 301s
+          for url in "http://ferienwohnung-ascher.de/" "https://www.ferienwohnung-ascher.de/kontakt" "https://ferienwohnung-ascher.de/kontakt"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$code $url"; [ "$code" = 301 ]
+          done
+          curl -sI https://ferienwohnung-ascher.de/ | grep -qi '^strict-transport-security'
+
+  preview:
+    name: Preview on GitHub Pages (noindex, with design switcher)
+    needs: build
+    # Shareable preview for the owners. Deliberately the presentation build: noindex + nofollow, so it never
+    # competes with ferienwohnung-ascher.de in search. GitHub Pages ignores .htaccess (no redirects/headers),
+    # which is why production stays on one.com.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**') }}
+          restore-keys: astro-assets-
+
+      - name: Build presentation version and rebase links for /<repo>/
+        run: |
+          npm run build:compare
+          node scripts/rebase.mjs dist "/${GITHUB_REPOSITORY#*/}"
+          grep -q 'noindex, nofollow' dist/index.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Smoke test preview
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for path in "" wohnungen/christel/ gaesteinfo/apotheken/ site.webmanifest llms.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "${URL}${path}")
+            echo "$code ${URL}${path}"; [ "$code" = 200 ]
+          done
+          # Rebased assets must load (catches a wrong base path).
+          origin=$(grep -oE '^https://[^/]+' <<<"$URL")
+          asset=$(curl -s "$URL" | grep -oE 'src="/[^"]+/_astro/[^"]+"' | head -1 | cut -d'"' -f2)
+          echo "asset $origin$asset"; [ -n "$asset" ] && curl -sf -o /dev/null "$origin$asset"

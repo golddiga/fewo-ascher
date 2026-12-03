@@ -1,0 +1,241 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, flats } from '../data/site';
+---
+
+<Base
+  title="Kontakt & Anfrage – Ferienwohnung Ascher Ribnitz-Damgarten"
+  description={`Ferienwohnung in Ribnitz-Damgarten anfragen: telefonisch unter ${site.phone} bzw. ${site.mobile} oder per E-Mail. Direkt beim Vermieter, ohne Buchungsgebühren.`}
+  breadcrumbs={[{ name: 'Kontakt', href: '/kontakt/' }]}
+  pageType="ContactPage"
+>
+  <section class="section intro">
+    <div class="wrap layout">
+      <div>
+        <p class="eyebrow">Kontakt</p>
+        <h1>Kontakt & Anfrage</h1>
+        <p class="lead">
+          Sie möchten eine unserer Ferienwohnungen buchen oder haben Fragen? Rufen Sie uns an oder schicken Sie uns
+          Ihre unverbindliche Anfrage – wir antworten persönlich.
+        </p>
+
+        <ul class="contact-list">
+          <li>
+            <span class="label">Mobil</span>
+            <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a>
+          </li>
+          <li>
+            <span class="label">Telefon</span>
+            <a href={`tel:${site.phoneIntl}`}>{site.phone}</a>
+          </li>
+          <li>
+            <span class="label">E-Mail</span>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <span class="label">Adresse</span>
+            <address>
+              {site.owners}<br />{site.street}<br />{site.postalCode} {site.city}
+            </address>
+          </li>
+        </ul>
+        <p><a href="/anfahrt/">So finden Sie zu uns ›</a></p>
+      </div>
+
+      <div class="card form-card" id="anfrage">
+        <h2>Unverbindliche Anfrage</h2>
+        <p class="hint">
+          Das Formular öffnet Ihr E-Mail-Programm mit einer vorausgefüllten Nachricht an uns. Es werden keine Daten auf
+          dieser Website gespeichert.
+        </p>
+        <form id="anfrage-form" action={`mailto:${site.email}`} method="post" enctype="text/plain">
+          <div class="field">
+            <label for="wohnung">Wohnung</label>
+            <select id="wohnung" name="wohnung">
+              <option value="egal">Egal – was frei ist</option>
+              {flats.map((f) => <option value={f.slug}>{f.name} (bis {f.maxGuests} Pers.)</option>)}
+            </select>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="anreise">Anreise</label>
+              <input id="anreise" name="anreise" type="date" required />
+            </div>
+            <div class="field">
+              <label for="abreise">Abreise</label>
+              <input id="abreise" name="abreise" type="date" required />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="erwachsene">Erwachsene</label>
+              <input id="erwachsene" name="erwachsene" type="number" min="1" max="4" value="2" required />
+            </div>
+            <div class="field">
+              <label for="kinder">Kinder</label>
+              <input id="kinder" name="kinder" type="number" min="0" max="3" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="name">Ihr Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="telefon">Telefon <span class="opt">(optional)</span></label>
+            <input id="telefon" name="telefon" type="tel" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="nachricht">Nachricht <span class="opt">(optional)</span></label>
+            <textarea id="nachricht" name="nachricht" rows="4"></textarea>
+          </div>
+          <button class="btn btn--primary" type="submit">Anfrage per E-Mail senden</button>
+          <p class="hint small">
+            Kein E-Mail-Programm eingerichtet? Schreiben Sie direkt an <a href={`mailto:${site.email}`}>{site.email}</a> oder
+            rufen Sie uns an.
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ email: site.email }}>
+  const form = document.getElementById('anfrage-form');
+  const sel = document.getElementById('wohnung');
+  const anreise = document.getElementById('anreise');
+  const abreise = document.getElementById('abreise');
+  const wanted = new URLSearchParams(location.search).get('wohnung');
+  if (wanted && [...sel.options].some((o) => o.value === wanted)) sel.value = wanted;
+
+  const today = new Date().toISOString().slice(0, 10);
+  anreise.min = today;
+  abreise.min = today;
+  anreise.addEventListener('change', () => {
+    abreise.min = anreise.value || today;
+    if (abreise.value && abreise.value <= anreise.value) abreise.value = '';
+  });
+
+  const fmt = (v) => (v ? new Date(v + 'T12:00:00').toLocaleDateString('de-DE') : '–');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = new FormData(form);
+    const wohnung = sel.options[sel.selectedIndex].text;
+    const subject = `Anfrage ${wohnung}: ${fmt(d.get('anreise'))} – ${fmt(d.get('abreise'))}`;
+    const body = [
+      'Hallo Familie Ascher,',
+      '',
+      'ich interessiere mich für folgenden Aufenthalt:',
+      '',
+      `Wohnung: ${wohnung}`,
+      `Anreise: ${fmt(d.get('anreise'))}`,
+      `Abreise: ${fmt(d.get('abreise'))}`,
+      `Erwachsene: ${d.get('erwachsene')}`,
+      `Kinder: ${d.get('kinder') || 0}`,
+      d.get('telefon') ? `Telefon: ${d.get('telefon')}` : '',
+      '',
+      d.get('nachricht') || '',
+      '',
+      'Viele Grüße',
+      d.get('name'),
+    ]
+      .filter((l, i, a) => !(l === '' && a[i - 1] === ''))
+      .join('\n');
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+  }
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+  }
+  .contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .contact-list li {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .contact-list a {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding-top: 0.2rem;
+  }
+  address {
+    font-style: normal;
+  }
+  .form-card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-top: 5px solid var(--accent);
+    scroll-margin-top: 6rem;
+  }
+  .form-card h2 {
+    font-size: 1.6rem;
+  }
+  form {
+    display: grid;
+    gap: 1rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.3rem;
+  }
+  label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    padding: 0.65rem 0.8rem;
+    border: 1.5px solid #b9c6c9;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    width: 100%;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--sea-500);
+    outline: 2px solid var(--sea-100);
+  }
+  form .btn {
+    justify-content: center;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .small {
+    font-size: 0.85rem;
+    margin: 0;
+  }
+</style>

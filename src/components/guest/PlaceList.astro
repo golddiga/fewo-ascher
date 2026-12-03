@@ -1,0 +1,81 @@
+---
+import type { Place } from '../../data/gaesteinfo';
+import { telHref, nb, mapsHref, km } from './format';
+interface Props {
+  places: Place[];
+  headingLevel?: 'h3' | 'h4';
+}
+const { places, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<ol class="places">
+  {
+    places.map((p) => (
+      <li class="card place">
+        <H class="pname">{p.name}</H>
+        {p.note && <p class="note">{p.note}</p>}
+        {p.street && (
+          <p class="addr">
+            <a href={mapsHref(p)} rel="noopener" target="_blank">
+              {p.street}, {p.postalCode} {p.city}
+              <span class="visually-hidden"> (Karte, neues Fenster)</span>
+            </a>
+          </p>
+        )}
+        <p class="meta">
+          {km(p.distanceKm) && <span class="dist">{km(p.distanceKm)}</span>}
+          {p.phone && <a href={telHref(p.phone)}>{nb(p.phone)}</a>}
+          {p.website && (
+            <a href={p.website} rel="noopener" target="_blank">
+              Website<span class="visually-hidden"> {p.name}</span> ↗
+            </a>
+          )}
+        </p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .places {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .place {
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .pname {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .note {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .addr a {
+    color: var(--ink);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+  .dist {
+    color: var(--muted);
+  }
+</style>

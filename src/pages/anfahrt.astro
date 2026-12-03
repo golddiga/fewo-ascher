@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+const q = encodeURIComponent(`${site.street}, ${site.postalCode} ${site.city}`);
+const { lat, lon } = site.geo;
+const links = [
+  { label: 'Google Maps', href: `https://www.google.com/maps/dir/?api=1&destination=${q}` },
+  { label: 'Apple Karten', href: `https://maps.apple.com/?daddr=${q}` },
+  { label: 'OpenStreetMap', href: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}` },
+];
+---
+
+<Base
+  title="Anfahrt – Ferienwohnung Ascher, Schillstraße 12, Ribnitz-Damgarten"
+  description={`So finden Sie zur Ferienwohnung Ascher: ${site.street}, ${site.postalCode} ${site.city} (Ortsteil ${site.district}). Route planen mit Google Maps, Apple Karten oder OpenStreetMap.`}
+  breadcrumbs={[{ name: 'Anfahrt', href: '/anfahrt/' }]}
+>
+  <section class="section intro">
+    <div class="wrap layout">
+      <div>
+        <p class="eyebrow">Anfahrt</p>
+        <h1>Anfahrt zur Ferienwohnung Ascher</h1>
+        <address class="card addr">
+          <strong>{site.name}</strong><br />
+          {site.owners}<br />
+          {site.street}<br />
+          {site.postalCode} {site.city}
+        </address>
+        <h2>Route planen</h2>
+        <div class="routes">
+          {links.map((l) => <a class="btn btn--ghost" href={l.href} rel="noopener" target="_blank">{l.label} ↗</a>)}
+        </div>
+        <h2>Gut zu wissen</h2>
+        <ul class="checklist">
+          <li>Die Wohnungen liegen im Ortsteil {site.district}, zentral in {site.city}.</li>
+          <li>Öffentliche Parkmöglichkeiten in der Nähe.</li>
+          <li>Separater Eingang und Fahrradabstellplatz auf dem Hof.</li>
+          <li>{site.city} liegt zwischen Rostock und Stralsund; zur Ostsee sind es ca. {site.distanceToBalticKm} km.</li>
+        </ul>
+        <p>
+          Ohne Auto? Der <a href="/gaesteinfo/bahn-bus-fahrrad/">Bahnhof Ribnitz-Damgarten Ost</a> liegt nur rund
+          900 m entfernt. Supermärkte, Ärzte und Apotheken in der Nähe finden Sie in unserer
+          <a href="/gaesteinfo/">Gäste-Info für Ribnitz-Damgarten</a>.
+        </p>
+        <p>
+          Bei Fragen zur Anreise erreichen Sie uns unter <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a>.
+        </p>
+      </div>
+      <figure class="map card">
+        <svg viewBox="0 0 400 300" role="img" aria-labelledby="map-title">
+            <title id="map-title">Schematische Lage: Ribnitz-Damgarten zwischen Rostock und Stralsund, am Südufer des Saaler Boddens, nahe der Ostsee</title>
+            <rect width="400" height="300" fill="#e3f0f2"></rect>
+            <path d="M0 0h400v70c-40 10-80-6-130 8s-90 2-140-6S30 76 0 80z" fill="#9fd0d8"></path>
+            <path d="M150 82c30-6 70 2 95 20s15 40-15 46-70-4-90-22-18-40 10-44z" fill="#bfe2e7"></path>
+            <text x="200" y="40" text-anchor="middle" font-size="18" fill="#0d3b52" font-family="Georgia, serif">Ostsee</text>
+            <text x="196" y="122" text-anchor="middle" font-size="12" fill="#0f5566">Saaler Bodden</text>
+            <circle cx="60" cy="190" r="6" fill="#0f5566"></circle>
+            <text x="60" y="214" text-anchor="middle" font-size="13" fill="#17252a">Rostock</text>
+            <circle cx="350" cy="170" r="6" fill="#0f5566"></circle>
+            <text x="350" y="194" text-anchor="middle" font-size="13" fill="#17252a">Stralsund</text>
+            <path d="M66 190Q200 200 344 172" fill="none" stroke="#b9c6c9" stroke-width="3" stroke-dasharray="6 5"></path>
+            <circle cx="210" cy="186" r="11" fill="#9a5408" stroke="#fff" stroke-width="3"></circle>
+            <text x="210" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#9a5408">Ribnitz-Damgarten</text>
+            <text x="210" y="240" text-anchor="middle" font-size="12" fill="#4f6166">Ferienwohnung Ascher</text>
+          </svg>
+        <figcaption>Schematische Übersicht – die genaue Lage zeigen die Kartenlinks unter „Route planen“.</figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+  }
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+  }
+  .addr {
+    font-style: normal;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    border-left: 5px solid var(--accent);
+  }
+  .routes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+  .map {
+    margin: 0;
+  }
+  .map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .map figcaption {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

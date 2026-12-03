@@ -1,0 +1,297 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import FlatCard from '../components/FlatCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import CreditImage from '../components/CreditImage.astro';
+import Photo from '../components/Photo.astro';
+import { photoVariants } from '../components/photo';
+import { site, flats, features } from '../data/site';
+import { licensedImage } from '../data/schema';
+import { credits } from '../data/credits';
+
+import hero from '../assets/umgebung/ostsee-strand-dierhagen.jpg';
+import bodden from '../assets/umgebung/saaler-bodden-ribnitz.jpg';
+import haus from '../assets/wohnungen/haus/haus-schillstrasse.jpg';
+import christelImg from '../assets/wohnungen/christel/wohnzimmer.jpg';
+import bungalowImg from '../assets/wohnungen/bungalow/garten.jpg';
+
+const flatImages = { christel: christelImg, bungalow: bungalowImg };
+const heroCredit = credits['ostsee-strand-dierhagen']!;
+
+// Lizenz-Metadaten für das Hero-Foto (gleiche Parameter wie <Photo> unten → gleiche URL).
+const heroWidths = [640, 960, 1440, 1920];
+const { webp: heroFile } = await photoVariants(hero, 1920, heroWidths);
+const heroAlt = 'Breiter Sandstrand mit Dünengras an der Ostsee bei Dierhagen';
+const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
+---
+
+<Base
+  title="Ferienwohnung Ribnitz-Damgarten – günstig an der Ostsee | Ascher"
+  description={`Zwei gemütliche Ferienwohnungen in Ribnitz-Damgarten, nur ca. ${site.distanceToBalticKm} km zur Ostsee. Ab ${minPrice} € pro Nacht, Bettwäsche inklusive, Garten mit Grill. Direkt beim Vermieter anfragen.`}
+  ogImage={hero}
+  ogImageAlt={heroAlt}
+  jsonLd={[licensedImage(new URL(heroFile.src, site.url).href, heroCredit)]}
+>
+  <section class="hero wave-bottom">
+    <Photo
+      src={hero}
+      alt={heroAlt}
+      width={1920}
+      widths={heroWidths}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="hero-img"
+    />
+    <div class="hero-shade"></div>
+    <div class="wrap hero-content">
+      <p class="eyebrow">Ribnitz-Damgarten · Ostsee</p>
+      <h1>Ferienwohnung in Ribnitz-Damgarten – Ihr ruhiger Ostsee&shy;urlaub</h1>
+      <p class="hero-lead">
+        Zwei frisch renovierte Ferienwohnungen mit separatem Eingang, Garten und Grill. Die Ostseestrände erreichen Sie
+        in nur ca. {site.distanceToBalticKm} km.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="/kontakt/#anfrage">Verfügbarkeit anfragen</a>
+        <a class="btn btn--light" href="/wohnungen/">Wohnungen &amp; Preise</a>
+      </div>
+      <ul class="hero-facts">
+        <li><strong>ab {minPrice} €</strong> pro Nacht</li>
+        <li><strong>{site.distanceToBalticKm} km</strong> zur Ostsee</li>
+        <li><strong>Direkt</strong> vom Vermieter</li>
+      </ul>
+    </div>
+    <p class="hero-credit credit">
+      Foto: {heroCredit.author}, <a href={heroCredit.source} rel="noopener">Wikimedia Commons</a>, {heroCredit.license}
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid-2">
+      <div>
+        <p class="eyebrow">Herzlich willkommen</p>
+        <h2>Urlaub an der Ostsee – zentral, günstig und persönlich</h2>
+        <p>
+          Sie suchen eine günstige Ferienwohnung an der Ostsee? Dann sind Sie bei uns genau richtig. Unsere beiden
+          Ferienwohnungen liegen zentral im Ortsteil {site.district} von {site.city} – zwischen den Hansestädten Rostock
+          und Stralsund und direkt am Tor zur Halbinsel Fischland-Darß-Zingst.
+        </p>
+        <p>
+          Die Zimmer sind modern ausgestattet und frisch renoviert. Sie wohnen bei uns ruhig, mit eigenem Eingang und
+          Zugang zum Hof mit Gartenmöbeln und Grill – und sind trotzdem in wenigen Minuten am Strand, am Bodden oder in
+          der Altstadt.
+        </p>
+        <p>Wenn auch Sie sich bei uns wohlfühlen möchten, sollten Sie rechtzeitig buchen.</p>
+        <p class="sign">Ihre Familie Ascher</p>
+      </div>
+      <figure class="house">
+        <Image src={haus} alt="Das Haus der Ferienwohnung Ascher in der Schillstraße in Ribnitz-Damgarten" widths={[haus.width]} sizes={`${haus.width}px`} format="webp" quality={78} />
+        <figcaption>Unser Haus in der {site.street}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="wohnungen-title">
+    <div class="wrap">
+      <p class="eyebrow">Unsere Ferienwohnungen</p>
+      <h2 id="wohnungen-title">Zwei Wohnungen – für Paare, Alleinreisende und kleine Familien</h2>
+      <p class="lead">
+        Beide Wohnungen sind komplett ausgestattet und haben eine eigene Küche bzw. Küchenzeile sowie ein Bad mit Dusche
+        und WC. Bettwäsche ist inklusive.
+      </p>
+      <div class="flats">
+        {flats.map((flat) => <FlatCard flat={flat} image={flatImages[flat.slug]} />)}
+      </div>
+      <p class="more"><a href="/wohnungen/">Alle Preise und Leistungen im Vergleich ›</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="features-title">
+    <div class="wrap grid-2">
+      <div>
+        <p class="eyebrow">Ausstattung</p>
+        <h2 id="features-title">Das erwartet Sie bei uns</h2>
+        <ul class="checklist cols">
+          {features.map((f) => <li>{f}</li>)}
+        </ul>
+      </div>
+      <div>
+        <CreditImage src={bodden} creditKey="saaler-bodden-ribnitz" alt="Blick über den Saaler Bodden bei Ribnitz mit Steg und Schilf" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="umgebung-title">
+    <div class="wrap">
+      <p class="eyebrow">Ausflüge & Freizeit</p>
+      <h2 id="umgebung-title">Zwischen Bodden, Ostsee und Hansestädten</h2>
+      <div class="tiles">
+        <a class="tile-link" href="/umgebung/#ostsee">
+          <strong>Ostseestrände</strong>
+          <span>Fischland-Darß mit Dierhagen und Wustrow – ca. {site.distanceToBalticKm} km entfernt</span>
+        </a>
+        <a class="tile-link" href="/umgebung/#bodden">
+          <strong>Saaler Bodden</strong>
+          <span>Radweg ab Langendamm bis Neuhaus, Segeln, Boddenrundfahrten</span>
+        </a>
+        <a class="tile-link" href="/umgebung/#ausflugsziele">
+          <strong>Bernsteinmuseum & Altstadt</strong>
+          <span>Deutsches Bernsteinmuseum im Kloster Ribnitz, Bodden-Therme</span>
+        </a>
+        <a class="tile-link" href="/umgebung/#ausflugsziele">
+          <strong>Familienausflüge</strong>
+          <span>Vogelpark Marlow, Freilichtmuseum Klockenhagen, Karls Erlebnis-Dorf</span>
+        </a>
+      </div>
+      <p class="more"><a href="/umgebung/">Umgebung von Ribnitz-Damgarten entdecken ›</a></p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(88vh, 46rem);
+    display: grid;
+    align-items: end;
+    color: #fff;
+    overflow: hidden;
+  }
+  .hero :global(.hero-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--hero-overlay);
+  }
+  .hero-content {
+    position: relative;
+    padding-block: 6rem 5.5rem;
+  }
+  .hero h1 {
+    color: #fff;
+    max-width: 18em;
+  }
+  .hero .eyebrow {
+    color: var(--amber-300);
+  }
+  .hero.wave-bottom::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: calc(var(--wave-h) * 1.2);
+    background: var(--sand-50);
+    -webkit-mask: var(--wave) center bottom / 100% 100% no-repeat;
+    mask: var(--wave) center bottom / 100% 100% no-repeat;
+    z-index: 1;
+  }
+  .hero-facts strong {
+    color: var(--amber-300);
+  }
+  .hero-lead {
+    font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+    max-width: 36rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .hero-facts {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2rem;
+    font-size: 0.95rem;
+  }
+  .hero-facts strong {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    margin-right: 0.25rem;
+  }
+  .hero-credit {
+    position: absolute;
+    z-index: 2;
+    right: 0.75rem;
+    bottom: calc(var(--wave-h) * 1.2);
+    margin: 0;
+    color: rgb(255 255 255 / 80%);
+  }
+  .sign {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--accent);
+  }
+  .house {
+    margin: 0;
+    justify-self: center;
+  }
+  .house img {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 8px solid #fff;
+    outline: 1px solid var(--sand-300);
+  }
+  .house figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+  .flats {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    margin-top: 2rem;
+  }
+  .more {
+    margin-top: 1.5rem;
+    font-weight: 600;
+  }
+  .checklist.cols {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .tiles {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    margin-top: 1.5rem;
+  }
+  .tile-link {
+    display: block;
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--sea-500);
+  }
+  .tile-link strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    color: var(--sea-900);
+    margin-bottom: 0.35rem;
+  }
+  .tile-link span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .tile-link:hover {
+    border-top-color: var(--amber-500);
+  }
+</style>

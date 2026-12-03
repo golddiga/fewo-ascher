@@ -1,0 +1,55 @@
+---
+import type { ImageMetadata } from 'astro';
+import { credits } from '../data/credits';
+import { site } from '../data/site';
+import { licensedImage } from '../data/schema';
+import Photo from './Photo.astro';
+import { photoVariants } from './photo';
+
+interface Props {
+  src: ImageMetadata;
+  creditKey: keyof typeof credits;
+  alt: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+const { src, creditKey, alt, sizes = '(min-width: 72rem) 36rem, 100vw', loading = 'lazy', class: cls } = Astro.props;
+const c = credits[creditKey]!;
+const widths = [480, 800, 1200];
+// Lizenz-Metadaten für die Google-Bildersuche; gleiche Parameter wie <Photo> → gleiche Datei-URL.
+const { webp } = await photoVariants(src, 1200, widths);
+const ld = JSON.stringify({ '@context': 'https://schema.org', ...licensedImage(new URL(webp.src, site.url).href, c) }).replace(/</g, '\\u003c');
+---
+
+<figure class:list={['credit-figure', cls]}>
+  <Photo src={src} alt={alt} width={1200} widths={widths} sizes={sizes} loading={loading} />
+  <figcaption class="credit">
+    Foto: {c.author}, <a href={c.source} rel="noopener">Wikimedia Commons</a>{
+      c.licenseUrl ? (
+        <>
+          , <a href={c.licenseUrl} rel="noopener license">{c.license}</a>
+        </>
+      ) : (
+        <>, {c.license}</>
+      )
+    }
+  </figcaption>
+</figure>
+<script type="application/ld+json" set:html={ld} />
+
+<style>
+  .credit-figure {
+    margin: 0;
+  }
+  .credit-figure img {
+    width: 100%;
+    border-radius: var(--radius);
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    box-shadow: var(--shadow);
+  }
+  figcaption {
+    margin-top: 0.4rem;
+  }
+</style>

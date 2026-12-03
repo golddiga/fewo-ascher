@@ -1,0 +1,159 @@
+---
+import Base from '../../layouts/Base.astro';
+import FlatCard from '../../components/FlatCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site, flats, extraBedPerNight } from '../../data/site';
+import { photos } from '../../data/photos';
+import { linkList } from '../../data/schema';
+
+const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
+---
+
+<Base
+  title="Ferienwohnungen & Preise in Ribnitz-Damgarten | Ascher"
+  description={`Ferienwohnung Christel (ca. 40 m²) und Bungalow (ca. 30 m²) in Ribnitz-Damgarten: Ausstattung, Preise ab ${minPrice} € pro Nacht, Endreinigung und Aufbettung im Überblick.`}
+  breadcrumbs={[{ name: 'Wohnungen & Preise', href: '/wohnungen/' }]}
+  pageType="CollectionPage"
+  mainEntity={linkList('Ferienwohnungen in Ribnitz-Damgarten', flats.map((f) => ({ name: f.name, href: `/wohnungen/${f.slug}/` })))}
+>
+  <section class="section intro">
+    <div class="wrap">
+      <p class="eyebrow">Wohnungen & Preise</p>
+      <h1>Unsere Ferienwohnungen in Ribnitz-Damgarten</h1>
+      <p class="lead">
+        Wir vermieten zwei Ferienwohnungen in zentraler Lage – ca. {site.distanceToBalticKm} km von der Ostsee entfernt.
+        Beide sind voll ausgestattet, Bettwäsche ist im Preis enthalten.
+      </p>
+      <div class="flats">
+        {flats.map((flat) => <FlatCard flat={flat} image={photos[flat.slug].cover} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="preise">
+    <div class="wrap">
+      <h2 id="preise">Preise im Überblick</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Preisvergleich der Ferienwohnungen</caption>
+          <thead>
+            <tr>
+              <th scope="col">Leistung</th>
+              {flats.map((f) => <th scope="col"><a href={`/wohnungen/${f.slug}/`}>{f.name.replace('Ferienwohnung ', '')}</a></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Wohnfläche</th>
+              {flats.map((f) => <td>ca. {f.areaM2} m²</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Preis pro Nacht (1–2 Personen)</th>
+              {flats.map((f) => <td><strong>{f.pricePerNight} €</strong></td>)}
+            </tr>
+            <tr>
+              <th scope="row">Aufbettung</th>
+              {flats.map((f) => <td>{f.extraBeds ? `bis zu ${f.extraBeds}, je ${extraBedPerNight} € / Nacht` : '–'}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Max. Personen</th>
+              {flats.map((f) => <td>{f.maxGuests}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Endreinigung (einmalig)</th>
+              {flats.map((f) => <td>{f.cleaningFee} €</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">{site.vatNote} Bettwäsche inklusive, Handtücher bitte selbst mitbringen.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="leistungen">
+    <div class="wrap grid-2 top">
+      <div>
+        <h2 id="leistungen">In beiden Wohnungen inklusive</h2>
+        <ul class="checklist">
+          <li>Wohnbereich mit Fernseher</li>
+          <li>Küche bzw. Küchenzeile mit Spüle, Kühlschrank, Herd und Geschirr</li>
+          <li>Separates Schlafzimmer (Christel) bzw. Schlafcouches (Bungalow)</li>
+          <li>Bettwäsche</li>
+          <li>Bad mit Dusche, WC, fließend Kalt- und Warmwasser</li>
+          <li>Hof mit Gartenmöbeln und Grill</li>
+          <li>Fahrradabstellplatz, öffentliche Parkmöglichkeiten</li>
+          <li>Zentralheizung</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Bitte mitbringen</h2>
+        <ul class="checklist">
+          <li>Handtücher</li>
+        </ul>
+        <h2 class="mt">Fragen zur Buchung?</h2>
+        <p>
+          Rufen Sie uns an unter <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a> oder senden Sie uns Ihre
+          <a href="/kontakt/#anfrage">unverbindliche Anfrage</a> mit Reisezeitraum und Personenzahl.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .flats {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    margin-top: 2rem;
+  }
+  .intro {
+    padding-top: 2rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 32rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  thead th {
+    background: var(--sea-900);
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+  }
+  thead a {
+    color: #fff;
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  tbody th {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .note {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 1rem;
+  }
+  .top {
+    align-items: start;
+  }
+  .mt {
+    margin-top: 2rem;
+  }
+</style>

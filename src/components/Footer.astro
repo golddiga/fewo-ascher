@@ -1,0 +1,111 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer wave-top">
+  <div class="wrap cols">
+    <div>
+      <p class="f-brand">{site.name}</p>
+      <address>
+        {site.owners}<br />
+        {site.street}<br />
+        {site.postalCode} {site.city}
+      </address>
+      <p>
+        Tel. <a href={`tel:${site.phoneIntl}`}>{site.phone}</a><br />
+        Mobil <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a><br />
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </div>
+    <nav aria-label="Ferienwohnungen">
+      <p class="f-head">Ferienwohnungen</p>
+      <ul>
+        <li><a href="/wohnungen/">Wohnungen &amp; Preise</a></li>
+        <li><a href="/wohnungen/christel/">Ferienwohnung Christel</a></li>
+        <li><a href="/wohnungen/bungalow/">Ferienwohnung Bungalow</a></li>
+        <li><a href="/kontakt/#anfrage">Anfrage senden</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Service">
+      <p class="f-head">Service</p>
+      <ul>
+        <li><a href="/umgebung/">Umgebung &amp; Ausflugsziele</a></li>
+        <li><a href="/gaesteinfo/">Gäste-Info: Ärzte, Apotheken, Einkaufen</a></li>
+        <li><a href="/anfahrt/">Anfahrt</a></li>
+        <li><a href="/kontakt/">Kontakt</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Rechtliches">
+      <p class="f-head">Rechtliches</p>
+      <ul>
+        <li><a href="/impressum/">Impressum</a></li>
+        <li><a href="/datenschutz/">Datenschutz</a></li>
+        <li><a href="/bildnachweise/">Bildnachweise</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {site.name}, {site.city}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background:
+      radial-gradient(ellipse 40% 60% at 100% 0%, rgb(242 179 80 / 10%), transparent 70%),
+      var(--sea-bg);
+    color: #d5e3e6;
+    padding-top: 3.5rem;
+    font-size: 0.95rem;
+  }
+  .site-footer a {
+    color: #fff;
+    text-decoration-color: rgb(255 255 255 / 35%);
+  }
+  .site-footer a:hover {
+    color: var(--amber-300);
+  }
+  .cols {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .f-brand {
+    font-family: var(--font-heading);
+    background: linear-gradient(90deg, #fff 0%, var(--amber-300) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    width: fit-content;
+    font-size: 1.35rem;
+    margin-bottom: 0.5rem;
+  }
+  .f-head {
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.78rem;
+  }
+  address {
+    font-style: normal;
+    margin-bottom: 1rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .legal {
+    border-top: 1px solid rgb(255 255 255 / 12%);
+    margin-top: 2.5rem;
+    padding-block: 1.25rem;
+    font-size: 0.85rem;
+  }
+  .legal p {
+    margin: 0;
+  }
+</style>

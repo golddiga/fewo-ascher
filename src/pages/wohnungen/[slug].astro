@@ -1,0 +1,230 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site, flats, extraBedPerNight, type Flat } from '../../data/site';
+import { photos } from '../../data/photos';
+import { apartment, ids } from '../../data/schema';
+
+export function getStaticPaths() {
+  return flats.map((flat) => ({ params: { slug: flat.slug }, props: { flat } }));
+}
+
+interface Props {
+  flat: Flat;
+}
+const { flat } = Astro.props;
+const p = photos[flat.slug];
+const other = flats.find((f) => f.slug !== flat.slug)!;
+const shortName = flat.name.replace('Ferienwohnung ', '');
+
+const schemaImages = await Promise.all(
+  p.gallery.map(async (g) => new URL((await getImage({ src: g.src, format: 'jpg' })).src, site.url).href),
+);
+
+const intro =
+  flat.slug === 'christel'
+    ? `Die Ferienwohnung Christel bietet auf ca. ${flat.areaM2} m² ein separates Schlafzimmer, ein gemütliches Wohnzimmer und eine eigene Küche mit Essplatz. Mit zwei möglichen Aufbettungen finden hier bis zu ${flat.maxGuests} Personen Platz – ideal für Paare oder eine kleine Familie.`
+    : `Der Bungalow ist mit ca. ${flat.areaM2} m² unsere kompakte Ferienwohnung für 1–2 Personen: ein heller Wohn- und Schlafraum mit zwei Schlafcouches, eine Küchenzeile, ein eigenes Duschbad und ein separater Eingang direkt zum Hof mit Gartenmöbeln und Grill.`;
+---
+
+<Base
+  title={`${flat.name}, Ribnitz-Damgarten – ${flat.areaM2} m², ${flat.pricePerNight} €`}
+  description={`${flat.name} in Ribnitz-Damgarten: ca. ${flat.areaM2} m², für bis zu ${flat.maxGuests} Personen, ${flat.pricePerNight} € pro Nacht, Bettwäsche inklusive. Fotos, Ausstattung und Preise – ca. ${site.distanceToBalticKm} km zur Ostsee.`}
+  ogImage={p.cover}
+  breadcrumbs={[
+    { name: 'Wohnungen & Preise', href: '/wohnungen/' },
+    { name: shortName, href: `/wohnungen/${flat.slug}/` },
+  ]}
+  ogImageAlt={p.gallery[0]!.alt}
+  jsonLd={[apartment(flat, schemaImages)]}
+  mainEntity={{ '@id': ids.apartment(flat.slug) }}
+>
+  <section class="section head">
+    <div class="wrap layout">
+      <div>
+        <p class="eyebrow">Ferienwohnung · {site.city}</p>
+        <h1>{flat.name}</h1>
+        <ul class="facts" aria-label="Eckdaten">
+          <li>ca. {flat.areaM2} m²</li>
+          <li>bis {flat.maxGuests} Personen</li>
+          <li>Bettwäsche inklusive</li>
+          <li>{site.distanceToBalticKm} km zur Ostsee</li>
+        </ul>
+        <p class="lead">{intro}</p>
+      </div>
+      <aside class="card booking" aria-labelledby="preis-title">
+        <h2 id="preis-title" class="visually-hidden">Preise</h2>
+        <p class="price">{flat.pricePerNight} €<small> / Nacht</small></p>
+        <p class="basis">für {flat.priceBasis}</p>
+        <dl>
+          {
+            flat.extraBeds > 0 && (
+              <>
+                <dt>Aufbettung</dt>
+                <dd>
+                  {extraBedPerNight} € / Nacht (max. {flat.extraBeds})
+                </dd>
+              </>
+            )
+          }
+          <dt>Endreinigung</dt>
+          <dd>{flat.cleaningFee} € einmalig</dd>
+        </dl>
+        <p class="vat">{site.vatNote}</p>
+        <a class="btn btn--primary" href={`/kontakt/?wohnung=${flat.slug}#anfrage`}>{shortName} anfragen</a>
+        <a class="phone" href={`tel:${site.mobileIntl}`}>oder anrufen: {site.mobile}</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="fotos">
+    <div class="wrap">
+      <h2 id="fotos">Fotos der {flat.name}</h2>
+      <Gallery items={p.gallery} label={`Fotos ${shortName}`} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ausstattung">
+    <div class="wrap grid-2 top">
+      <div>
+        <h2 id="ausstattung">Ausstattung</h2>
+        <dl class="rooms">
+          <dt>Wohnfläche</dt>
+          <dd>ca. {flat.areaM2} m²</dd>
+          {
+            flat.rooms.map((r) => (
+              <>
+                <dt>{r.label}</dt>
+                <dd>{r.text}</dd>
+              </>
+            ))
+          }
+        </dl>
+      </div>
+      <div>
+        <h2>Lage</h2>
+        <p>
+          Die Wohnung liegt in der {site.street} im Ortsteil {site.district} – zentral in {site.city}. Parkmöglichkeiten
+          gibt es öffentlich in der Nähe, Fahrräder können Sie auf dem Hof abstellen. Zur Ostsee sind es ca.
+          {site.distanceToBalticKm} km. Der <a href="/gaesteinfo/einkaufen/">nächste Supermarkt</a> ist rund 250 m entfernt, die
+          <a href="/gaesteinfo/apotheken/">nächste Apotheke</a> rund 100 m – mehr in unserer <a href="/gaesteinfo/">Gäste-Info</a>. <a href="/anfahrt/">Anfahrt ansehen</a> · <a href="/umgebung/">Ausflugsziele in der Umgebung</a>
+        </p>
+        <h2 class="mt">Auch interessant</h2>
+        <p>
+          Sie reisen zu zweit und möchten {flat.slug === 'christel' ? 'etwas günstiger' : 'mehr Platz und ein separates Schlafzimmer'}?
+          Werfen Sie einen Blick auf die <a href={`/wohnungen/${other.slug}/`}>{other.name}</a> (ca. {other.areaM2} m², ab {other.pricePerNight} €)
+          oder vergleichen Sie <a href="/wohnungen/#preise">beide Wohnungen und Preise</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title={`${flat.name} anfragen`} />
+</Base>
+
+<style>
+  .head {
+    padding-top: 2rem;
+  }
+  .layout {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (min-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .facts li {
+    background: var(--sea-100);
+    color: var(--sea-900);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .booking {
+    padding: 1.5rem;
+    display: grid;
+    gap: 0.35rem;
+    border-top: 5px solid var(--accent);
+  }
+  .booking .price {
+    margin: 0;
+    font-size: 2.4rem;
+  }
+  .basis,
+  .vat {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .booking dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0.75rem 0;
+    padding: 0.75rem 0;
+    border-block: 1px solid var(--line);
+    font-size: 0.95rem;
+  }
+  .booking dt {
+    color: var(--muted);
+  }
+  .booking dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+  }
+  .booking .btn {
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+  .phone {
+    text-align: center;
+    font-size: 0.95rem;
+    padding-top: 0.3rem;
+  }
+  .rooms {
+    display: grid;
+    grid-template-columns: minmax(8rem, auto) 1fr;
+    margin: 0;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .rooms dt,
+  .rooms dd {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .rooms dt {
+    font-weight: 650;
+    color: var(--sea-900);
+    background: var(--sand-50);
+  }
+  .rooms dt:last-of-type,
+  .rooms dd:last-of-type {
+    border-bottom: 0;
+  }
+  .top {
+    align-items: start;
+  }
+  .mt {
+    margin-top: 2rem;
+  }
+</style>

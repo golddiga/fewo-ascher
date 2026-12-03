@@ -1,0 +1,193 @@
+---
+import '../styles/global.css';
+// TEMPORÄR (Präsentation): Design-Varianten. Wird nur eingebunden, wenn ein Flag gesetzt ist.
+import themesCss from '../styles/themes.css?raw';
+import { theme, themeSwitcher, themeColor, themes } from '../data/theme';
+const withThemes = theme !== 'maritim' || themeSwitcher;
+import fontUrl from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../data/site';
+import { website, lodgingBusiness, webPage, breadcrumbList, type PageType } from '../data/schema';
+import defaultOg from '../assets/umgebung/ostsee-strand-dierhagen.jpg';
+import haus from '../assets/wohnungen/haus/haus-schillstrasse.jpg';
+import christelImg from '../assets/wohnungen/christel/wohnzimmer.jpg';
+import bungalowImg from '../assets/wohnungen/bungalow/garten.jpg';
+
+export type Crumb = { name: string; href: string };
+type Node = Record<string, unknown>;
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: ImageMetadata;
+  /** Alternativtext für das Vorschaubild (og:image:alt / twitter:image:alt). */
+  ogImageAlt?: string;
+  breadcrumbs?: Crumb[];
+  /** Zusätzliche Knoten für den JSON-LD-Graph (ohne @context). */
+  jsonLd?: Node[];
+  /** schema.org-Typ der Seite (Standard: WebPage). */
+  pageType?: PageType;
+  about?: Node;
+  mainEntity?: Node | Node[];
+  dateModified?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  ogImage = defaultOg,
+  ogImageAlt = 'Ostseestrand mit Dünen bei Dierhagen, nahe Ribnitz-Damgarten',
+  breadcrumbs = [],
+  jsonLd = [],
+  pageType,
+  about,
+  mainEntity,
+  dateModified,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const abs = (src: string) => new URL(src, site.url).href;
+const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogUrl = abs(og.src);
+
+// Ein verknüpfter Graph pro Seite (siehe src/data/schema.ts).
+const businessImages = await Promise.all(
+  [haus, christelImg, bungalowImg].map(async (img) => abs((await getImage({ src: img, format: 'jpg' })).src)),
+);
+const crumbs = breadcrumbs.length ? [{ name: 'Startseite', href: '/' }, ...breadcrumbs] : [];
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    website(),
+    lodgingBusiness(businessImages),
+    webPage({
+      url: canonical,
+      name: title,
+      description,
+      type: pageType,
+      image: ogUrl,
+      dateModified,
+      hasBreadcrumb: crumbs.length > 0,
+      about,
+      mainEntity,
+    }),
+    ...(crumbs.length ? [breadcrumbList(canonical, crumbs)] : []),
+    ...jsonLd,
+  ],
+};
+// "<" escapen, damit Texte im JSON niemals ein </script> erzeugen können.
+const ldJson = JSON.stringify(graph).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="de" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        !withThemes && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+      )
+    }
+    <meta name="theme-color" content={themeColor[theme]} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {(theme !== 'modern' || themeSwitcher) && <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <meta name="geo.region" content="DE-MV" />
+    <meta name="geo.placename" content={site.city} />
+    <meta name="geo.position" content={`${site.geo.lat};${site.geo.lon}`} />
+
+    <script type="application/ld+json" set:html={ldJson} />
+    {withThemes && <style is:inline set:html={themesCss} />}
+    {withThemes && <meta name="robots" content="noindex, nofollow" />}
+    {
+      themeSwitcher && (
+        <script is:inline define:vars={{ themes }}>
+          const t = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem('theme');
+          if (themes.includes(t)) {
+            document.documentElement.dataset.theme = t;
+            sessionStorage.setItem('theme', t);
+          }
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+    <Header />
+    <main id="inhalt">
+      {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
+      <slot />
+    </main>
+    <Footer />
+    {
+      themeSwitcher && (
+        <div class="theme-switcher" role="group" aria-label="Design-Variante (nur Vorschau)">
+          {themes.map((t) => (
+            <a href={`?theme=${t}`} data-t={t}>
+              {t}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </body>
+</html>
+
+<style>
+  .theme-switcher {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 200;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: rgb(15 23 30 / 85%);
+    backdrop-filter: blur(8px);
+    font: 600 0.8rem/1 system-ui, sans-serif;
+  }
+  .theme-switcher a {
+    color: #fff;
+    text-decoration: none;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    text-transform: capitalize;
+  }
+  :global(html[data-theme='maritim']) .theme-switcher a[data-t='maritim'],
+  :global(html[data-theme='elegant']) .theme-switcher a[data-t='elegant'],
+  :global(html[data-theme='modern']) .theme-switcher a[data-t='modern'] {
+    background: #fff;
+    color: #111;
+  }
+</style>
+

@@ -1,0 +1,66 @@
+---
+import { emergency } from '../../data/gaesteinfo';
+import { telHref, nb } from './format';
+interface Props {
+  only?: string[];
+  title?: string;
+}
+const { only, title = 'Notfall & Bereitschaftsdienste' } = Astro.props;
+const items = only ? only.map((p) => emergency.find((e) => e.phone === p)!).filter(Boolean) : emergency;
+const id = 'notfall-titel';
+---
+
+<section class="emergency card" aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  <ul>
+    {
+      items.map((e) => (
+        <li>
+          <a class="num" href={telHref(e.phone)}>
+            {nb(e.phone)}
+          </a>
+          <span>
+            <strong>{e.name}</strong>
+            {e.note && <small>{e.note}</small>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .emergency {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-left: 6px solid #c0392b;
+  }
+  h2 {
+    font-size: 1.4rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .num {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #8f2410;
+    white-space: nowrap;
+  }
+  small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>
