@@ -40,9 +40,10 @@ test('every page has exactly one h1, a title and a meta description of sensible 
   for (const { path, html } of pages) {
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${path}: needs exactly one <h1>`);
     const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
-    assert.ok(title.length >= 20 && title.length <= 70, `${path}: title length ${title?.length}`);
+    // Google truncates titles at ~580 px (≈ 60 characters) and descriptions at ~920 px (≈ 155 characters).
+    assert.ok(title.length >= 20 && title.length <= 62, `${path}: title length ${title.length} (> 62 gets cut in search results)`);
     const desc = decode(html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '');
-    assert.ok(desc.length >= 70 && desc.length <= 175, `${path}: description length ${desc?.length}`);
+    assert.ok(desc.length >= 70 && desc.length <= 156, `${path}: description length ${desc.length} (> 156 gets cut in search results)`);
   }
 });
 

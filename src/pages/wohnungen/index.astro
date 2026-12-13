@@ -11,7 +11,7 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
 
 <Base
   title="Ferienwohnungen & Preise in Ribnitz-Damgarten | Ascher"
-  description={`Ferienwohnung Christel (ca. 40 m²) und Bungalow (ca. 30 m²) in Ribnitz-Damgarten: Ausstattung, Preise ab ${minPrice} € pro Nacht, Endreinigung und Aufbettung im Überblick.`}
+  description={`Ferienwohnung Christel (ca. 40 m²) und Bungalow (ca. 30 m²) in Ribnitz-Damgarten: Ausstattung, Preise ab ${minPrice} € pro Nacht, Endreinigung, Aufbettung.`}
   breadcrumbs={[{ name: 'Wohnungen & Preise', href: '/wohnungen/' }]}
   pageType="CollectionPage"
   mainEntity={linkList('Ferienwohnungen in Ribnitz-Damgarten', flats.map((f) => ({ name: f.name, href: `/wohnungen/${f.slug}/` })))}

@@ -23,7 +23,7 @@ export const spokes: Spoke[] = [
     sections: ['apotheken'],
     title: 'Apotheke Ribnitz-Damgarten: Notdienst & nächste Apotheke',
     description:
-      'Alle 5 Apotheken in Ribnitz-Damgarten mit Adresse und Telefon. Die nächste liegt ca. 100 m von der Ferienwohnung Ascher. Plus: so finden Sie den Apotheken-Notdienst.',
+      'Alle 5 Apotheken in Ribnitz-Damgarten mit Adresse und Telefon – die nächste ca. 100 m von der Ferienwohnung. Plus: so finden Sie den Apotheken-Notdienst.',
     h1: 'Apotheken in Ribnitz-Damgarten',
     context: [
       'In Ribnitz-Damgarten gibt es fünf Apotheken. Im Ortsteil Damgarten, wo unsere Ferienwohnung liegt, ist die Linden-Apotheke in der Schillstraße 3 nur rund 100 Meter entfernt – Sie erreichen sie in wenigen Gehminuten.',
@@ -48,7 +48,7 @@ export const spokes: Spoke[] = [
     sections: ['aerzte', 'tieraerzte'],
     title: 'Arzt Ribnitz-Damgarten: Hausärzte, Krankenhaus & Tierarzt',
     description:
-      'Hausärzte, Krankenhaus mit 24-h-Notaufnahme und Tierärzte in Ribnitz-Damgarten – mit Telefon und Entfernung. Ein Hausarzt praktiziert in der Schillstraße, direkt bei uns.',
+      'Hausärzte, Krankenhaus mit 24-h-Notaufnahme und Tierärzte in Ribnitz-Damgarten – mit Telefon und Entfernung. Ein Hausarzt ist direkt in der Schillstraße.',
     h1: 'Ärzte und Krankenhaus in Ribnitz-Damgarten',
     context: [
       'Krank im Urlaub? In Ribnitz-Damgarten sind Sie gut versorgt: Die Bodden-Kliniken in der Sandhufe 2 haben eine Notaufnahme, die rund um die Uhr geöffnet ist.',
@@ -75,9 +75,9 @@ export const spokes: Spoke[] = [
     slug: 'zahnaerzte',
     nav: 'Zahnärzte',
     sections: ['zahnaerzte'],
-    title: 'Zahnarzt Ribnitz-Damgarten: Praxen & zahnärztlicher Notdienst',
+    title: 'Zahnarzt Ribnitz-Damgarten: Praxen & Notdienst',
     description:
-      'Zahnärzte in Ribnitz-Damgarten mit Telefon und Entfernung – eine Praxis direkt neben der Ferienwohnung Ascher. Plus: zahnärztlicher Notdienst in Mecklenburg-Vorpommern.',
+      'Zahnärzte in Ribnitz-Damgarten mit Telefon und Entfernung – eine Praxis direkt nebenan. Plus: zahnärztlicher Notdienst in Mecklenburg-Vorpommern.',
     h1: 'Zahnärzte in Ribnitz-Damgarten',
     context: [
       'Zahnschmerzen im Urlaub sind besonders ärgerlich. Die gute Nachricht: Eine Zahnarztpraxis befindet sich direkt nebenan in der Schillstraße 12a.',
@@ -98,7 +98,7 @@ export const spokes: Spoke[] = [
     sections: ['einkaufen'],
     title: 'Einkaufen in Ribnitz-Damgarten: Supermarkt, Bäcker & Fisch',
     description:
-      'Supermärkte, Bäcker und frischer Räucherfisch in Ribnitz-Damgarten. Der nächste Supermarkt liegt ca. 250 m, der Bäcker ca. 200 m von der Ferienwohnung Ascher.',
+      'Supermärkte, Bäcker und frischer Räucherfisch in Ribnitz-Damgarten: Supermarkt ca. 250 m, Bäcker ca. 200 m von der Ferienwohnung Ascher.',
     h1: 'Einkaufen in Ribnitz-Damgarten',
     context: [
       'Für den täglichen Einkauf müssen Sie bei uns nicht ins Auto steigen: Der nächste Supermarkt (Netto in der Stralsunder Straße) ist rund 250 Meter entfernt, die Landbäckerei Kröger in der Barther Straße rund 200 Meter.',
@@ -123,7 +123,7 @@ export const spokes: Spoke[] = [
     sections: ['essen'],
     title: 'Restaurants Ribnitz-Damgarten: Fisch, Hafen & Cafés',
     description:
-      'Restaurant-Tipps in Ribnitz-Damgarten: Fischrestaurants am Hafen, Fischbrötchen vom Kutter, Italiener und Grieche am Markt – ausgewählt von Ihren Gastgebern.',
+      'Restaurant-Tipps in Ribnitz-Damgarten: Fischrestaurants am Hafen, Fischbrötchen vom Kutter, Italiener und Grieche am Markt – von Ihren Gastgebern.',
     h1: 'Restaurants und Cafés in Ribnitz-Damgarten',
     context: [
       'Das nächste Restaurant ist Ronnys Gaststätte Anglerheim am Sportboothafen Damgarten, rund 100 Meter von unserer Ferienwohnung: Hausmannskost und Räucherfisch mit Terrasse am Wasser.',
@@ -144,7 +144,7 @@ export const spokes: Spoke[] = [
     sections: ['mobilitaet'],
     title: 'Ribnitz-Damgarten ohne Auto: Bahnhof, Bus & Fahrradverleih',
     description:
-      'Bahnhof Ribnitz-Damgarten Ost ca. 900 m von der Ferienwohnung: RE 9 nach Rostock und Stralsund. Dazu Bus, Fahrradverleih mit Bringservice, Bodden-Schiff und Tankstellen.',
+      'Bahnhof Ribnitz-Damgarten Ost ca. 900 m entfernt: RE 9 nach Rostock und Stralsund. Dazu Bus, Fahrradverleih mit Bringservice, Bodden-Schiff und Tankstellen.',
     h1: 'Bahn, Bus und Fahrrad in Ribnitz-Damgarten',
     context: [
       'Ribnitz-Damgarten hat zwei Bahnhöfe. Der Bahnhof Ribnitz-Damgarten Ost liegt nur rund 900 Meter von unserer Ferienwohnung entfernt; dort hält der RE 9 zwischen Rostock und Stralsund. Am Bahnhof West halten zusätzlich einzelne ICE.',
