@@ -150,11 +150,10 @@ test('page weight budget: HTML ≤ 25 kB gzipped per page (what visitors actuall
   }
 });
 
-test('production build contains no temporary presentation themes', () => {
+test('production build is indexable (no preview noindex)', () => {
   for (const { path, html } of pages) {
-    assert.ok(!html.includes('theme-switcher'), `${path}: theme switcher shipped`);
-    assert.ok(!html.includes("[data-theme='modern']") && !html.includes('[data-theme=modern]'), `${path}: theme CSS shipped`);
-    assert.match(html, /<html lang="de" data-theme="maritim"/, `${path}: wrong theme`);
+    assert.ok(!html.includes('noindex, nofollow'), `${path}: preview noindex shipped to production`);
+    assert.ok(!html.includes('data-theme'), `${path}: leftover theme switch`);
   }
 });
 

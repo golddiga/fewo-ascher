@@ -1,10 +1,9 @@
 ---
 import '../styles/global.css';
-// TEMPORÄR (Präsentation): Design-Varianten. Wird nur eingebunden, wenn ein Flag gesetzt ist.
-import themesCss from '../styles/themes.css?raw';
-import { theme, themeSwitcher, themeColor, themes } from '../data/theme';
-const withThemes = theme !== 'maritim' || themeSwitcher;
-import fontUrl from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
+// PREVIEW=1 (GitHub-Pages-Vorschau): noindex/nofollow, damit die Vorschau nie mit der echten Domain konkurriert.
+const preview = process.env.PREVIEW === '1';
+import fontBody from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
+import fontScript from '@fontsource-variable/dancing-script/files/dancing-script-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Header from '../components/Header.astro';
@@ -86,7 +85,7 @@ const ldJson = JSON.stringify(graph).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="de" data-theme={theme}>
+<html lang="de">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -97,15 +96,16 @@ const ldJson = JSON.stringify(graph).replace(/</g, '\\u003c');
       noindex ? (
         <meta name="robots" content="noindex, follow" />
       ) : (
-        !withThemes && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        !preview && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
       )
     }
-    <meta name="theme-color" content={themeColor[theme]} />
+    <meta name="theme-color" content="#fdf8f1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {(theme !== 'modern' || themeSwitcher) && <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontScript} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
@@ -126,19 +126,7 @@ const ldJson = JSON.stringify(graph).replace(/</g, '\\u003c');
     <meta name="geo.position" content={`${site.geo.lat};${site.geo.lon}`} />
 
     <script type="application/ld+json" set:html={ldJson} />
-    {withThemes && <style is:inline set:html={themesCss} />}
-    {withThemes && <meta name="robots" content="noindex, nofollow" />}
-    {
-      themeSwitcher && (
-        <script is:inline define:vars={{ themes }}>
-          const t = new URLSearchParams(location.search).get('theme') || sessionStorage.getItem('theme');
-          if (themes.includes(t)) {
-            document.documentElement.dataset.theme = t;
-            sessionStorage.setItem('theme', t);
-          }
-        </script>
-      )
-    }
+    {preview && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -148,46 +136,7 @@ const ldJson = JSON.stringify(graph).replace(/</g, '\\u003c');
       <slot />
     </main>
     <Footer />
-    {
-      themeSwitcher && (
-        <div class="theme-switcher" role="group" aria-label="Design-Variante (nur Vorschau)">
-          {themes.map((t) => (
-            <a href={`?theme=${t}`} data-t={t}>
-              {t}
-            </a>
-          ))}
-        </div>
-      )
-    }
   </body>
 </html>
 
-<style>
-  .theme-switcher {
-    position: fixed;
-    left: 1rem;
-    bottom: 1rem;
-    z-index: 200;
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.3rem;
-    border-radius: 999px;
-    background: rgb(15 23 30 / 85%);
-    backdrop-filter: blur(8px);
-    font: 600 0.8rem/1 system-ui, sans-serif;
-  }
-  .theme-switcher a {
-    color: #fff;
-    text-decoration: none;
-    padding: 0.5rem 0.8rem;
-    border-radius: 999px;
-    text-transform: capitalize;
-  }
-  :global(html[data-theme='maritim']) .theme-switcher a[data-t='maritim'],
-  :global(html[data-theme='elegant']) .theme-switcher a[data-t='elegant'],
-  :global(html[data-theme='modern']) .theme-switcher a[data-t='modern'] {
-    background: #fff;
-    color: #111;
-  }
-</style>
 

@@ -114,9 +114,9 @@ jobs:
           curl -sI https://ferienwohnung-ascher.de/ | grep -qi '^strict-transport-security'
 
   preview:
-    name: Preview on GitHub Pages (noindex, with design switcher)
+    name: Preview on GitHub Pages (noindex)
     needs: build
-    # Shareable preview for the owners. Deliberately the presentation build: noindex + nofollow, so it never
+    # Shareable preview for the owners. Built with PREVIEW=1: noindex + nofollow, so it never
     # competes with ferienwohnung-ascher.de in search. GitHub Pages ignores .htaccess (no redirects/headers),
     # which is why production stays on one.com.
     # Active once Pages is available for this repo (public repo or paid plan) and the variable PAGES_ENABLED=true is set.
@@ -146,9 +146,9 @@ jobs:
           key: astro-assets-${{ hashFiles('src/assets/**') }}
           restore-keys: astro-assets-
 
-      - name: Build presentation version and rebase links for /<repo>/
+      - name: Build preview (noindex) and rebase links for /<repo>/
         run: |
-          npm run build:compare
+          npm run build:preview
           node scripts/rebase.mjs dist "/${GITHUB_REPOSITORY#*/}"
           grep -q 'noindex, nofollow' dist/index.html
 

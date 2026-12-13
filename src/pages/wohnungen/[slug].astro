@@ -32,12 +32,12 @@ const intro =
 <Base
   title={`${flat.name}, Ribnitz-Damgarten – ${flat.areaM2} m², ${flat.pricePerNight} €`}
   description={`${flat.name} in Ribnitz-Damgarten: ca. ${flat.areaM2} m², für bis zu ${flat.maxGuests} Personen, ${flat.pricePerNight} € pro Nacht, Bettwäsche inklusive. Fotos, Ausstattung und Preise – ca. ${site.distanceToBalticKm} km zur Ostsee.`}
-  ogImage={p.cover}
+  ogImage={p.og ?? p.cover}
   breadcrumbs={[
     { name: 'Wohnungen & Preise', href: '/wohnungen/' },
     { name: shortName, href: `/wohnungen/${flat.slug}/` },
   ]}
-  ogImageAlt={p.gallery[0]!.alt}
+  ogImageAlt={p.ogAlt ?? p.gallery[0]!.alt}
   jsonLd={[apartment(flat, schemaImages)]}
   mainEntity={{ '@id': ids.apartment(flat.slug) }}
 >
@@ -148,8 +148,8 @@ const intro =
     gap: 0.4rem;
   }
   .facts li {
-    background: var(--sea-100);
-    color: var(--sea-900);
+    background: var(--cream-200);
+    color: var(--brown-900);
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
     font-size: 0.9rem;
@@ -214,8 +214,8 @@ const intro =
   }
   .rooms dt {
     font-weight: 650;
-    color: var(--sea-900);
-    background: var(--sand-50);
+    color: var(--brown-900);
+    background: var(--cream-50);
   }
   .rooms dt:last-of-type,
   .rooms dd:last-of-type {

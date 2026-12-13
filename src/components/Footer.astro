@@ -53,9 +53,9 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     background:
-      radial-gradient(ellipse 40% 60% at 100% 0%, rgb(242 179 80 / 10%), transparent 70%),
-      var(--sea-bg);
-    color: #d5e3e6;
+      radial-gradient(ellipse 40% 60% at 100% 0%, rgb(243 211 163 / 10%), transparent 70%),
+      var(--dark-bg);
+    color: #efe3d3;
     padding-top: 3.5rem;
     font-size: 0.95rem;
   }
@@ -64,7 +64,7 @@ const year = new Date().getFullYear();
     text-decoration-color: rgb(255 255 255 / 35%);
   }
   .site-footer a:hover {
-    color: var(--amber-300);
+    color: var(--caramel-300);
   }
   .cols {
     display: grid;
@@ -72,13 +72,11 @@ const year = new Date().getFullYear();
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   }
   .f-brand {
-    font-family: var(--font-heading);
-    background: linear-gradient(90deg, #fff 0%, var(--amber-300) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    width: fit-content;
-    font-size: 1.35rem;
+    font-family: var(--font-script);
+    font-weight: 700;
+    color: var(--caramel-300);
+    font-size: 1.9rem;
+    line-height: 1.1;
     margin-bottom: 0.5rem;
   }
   .f-head {
