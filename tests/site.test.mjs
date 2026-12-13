@@ -248,3 +248,10 @@ test('web manifest and llms.txt are valid and point to existing files', () => {
   assert.ok(llms.startsWith('# '), 'llms.txt must start with an H1');
   for (const [, u] of llms.matchAll(/\]\((https?:[^)]+)\)/g)) assert.ok(exists(new URL(u).pathname), `llms.txt: dead link ${u}`);
 });
+
+test('IndexNow: exactly one key file in the root, containing its own name', () => {
+  const keys = readdirSync(DIST).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+  assert.equal(keys.length, 1, `expected one IndexNow key file, found ${keys.length}`);
+  assert.equal(readFileSync(join(DIST, keys[0]), 'utf8').trim(), keys[0].slice(0, 32));
+});
+

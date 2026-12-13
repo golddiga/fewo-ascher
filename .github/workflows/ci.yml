@@ -113,6 +113,36 @@ jobs:
           done
           curl -sI https://ferienwohnung-ascher.de/ | grep -qi '^strict-transport-security'
 
+      - name: SEO smoke test (old Joomla URLs, indexability, status codes)
+        run: |
+          base=https://ferienwohnung-ascher.de
+          # Every URL of the old site must reach its new page in ONE 301 hop (keeps rankings and backlinks).
+          for old in /anfahrt /datenschutz /impressum /kontakt /umgebung /wohnungen /wohnungen/bungalow /wohnungen/christel /index.php; do
+            read -r code loc < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$base$old")
+            final=$(curl -s -o /dev/null -w '%{http_code}' "$loc")
+            echo "$code $old -> $loc ($final)"; [ "$code" = 301 ] && [ "$final" = 200 ]
+          done
+          # Old Joomla system paths are gone for good; unknown pages must be real 404s (no soft 404).
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/component/users/?view=remind"); echo "$code /component/"; [ "$code" = 410 ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/gibt-es-nicht-$RANDOM/"); echo "$code unknown page"; [ "$code" = 404 ]
+          # Production must be indexable and point to itself.
+          home=$(curl -s "$base/")
+          if grep -q 'noindex' <<<"$home"; then echo "noindex on production"; exit 1; fi
+          grep -q '<link rel="canonical" href="https://ferienwohnung-ascher.de/">' <<<"$home"
+          if curl -s "$base/robots.txt" | grep -qE '^Disallow: /[[:space:]]*$'; then echo "robots.txt blocks everything"; exit 1; fi
+
+      # Tell Bing, Yandex, Seznam … about every URL right after a deploy. Google does not support IndexNow
+      # and retired sitemap pings in 2023; it reads the sitemap submitted in Search Console instead.
+      - name: IndexNow ping
+        run: |
+          key=$(ls dist | grep -E '^[0-9a-f]{32}\.txt$' | cut -d. -f1)
+          [ -n "$key" ]
+          urls=$(grep -oE '<loc>[^<]+' dist/sitemap-0.xml | cut -c6- | jq -R . | jq -sc .)
+          body=$(jq -nc --arg k "$key" --argjson u "$urls" '{host:"ferienwohnung-ascher.de",key:$k,keyLocation:"https://ferienwohnung-ascher.de/\($k).txt",urlList:$u}')
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' -d "$body" https://api.indexnow.org/indexnow)
+          echo "IndexNow: HTTP $code for $(jq length <<<"$urls") URLs"
+          case "$code" in 200|202) ;; *) echo "::warning::IndexNow returned HTTP $code (site is deployed; only the search-engine notification failed)";; esac
+
   preview:
     name: Preview on GitHub Pages (noindex)
     needs: build

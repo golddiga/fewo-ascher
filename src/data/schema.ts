@@ -63,6 +63,7 @@ export function lodgingBusiness(imageUrls: string[]): Node {
     image: imageUrls,
     address,
     geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon },
+    ...(site.profiles.length ? { sameAs: [...site.profiles] } : {}),
     hasMap: `https://www.openstreetmap.org/?mlat=${site.geo.lat}&mlon=${site.geo.lon}#map=17/${site.geo.lat}/${site.geo.lon}`,
     containedInPlace: { '@type': 'City', name: site.city },
     priceRange: `${Math.min(...prices)}–${Math.max(...prices)} € pro Nacht`,

@@ -21,6 +21,12 @@ export const site = {
   geo: { lat: 54.2514311, lon: 12.4732906 },
   distanceToBalticKm: 10,
   vatNote: 'Alle Preise inklusive 7 % USt.',
+  /**
+   * Offizielle Profile derselben Unterkunft (JSON-LD sameAs), vor allem das Google-Unternehmensprofil,
+   * damit Google Website und Profil als dieselbe Unterkunft erkennt.
+   * Nur echte, vom Inhaber verwaltete Profil-URLs eintragen, z. B. 'https://maps.app.goo.gl/…'.
+   */
+  profiles: [] as readonly string[],
 } as const;
 
 export const extraBedPerNight = 8;
