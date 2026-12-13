@@ -314,6 +314,15 @@ const factIcons = {
     .hero {
       --horizon: calc(100% - 15.1rem);
     }
+    /* Text überlappt hier die Bilder: weicher Creme-Schleier direkt hinter dem Inhalt hält ihn lesbar. */
+    .hero-content::before {
+      content: '';
+      position: absolute;
+      inset: 1rem -2rem 2.5rem;
+      z-index: -1;
+      background: radial-gradient(closest-side, rgb(253 248 241 / 94%) 55%, rgb(253 248 241 / 0%) 100%);
+      pointer-events: none;
+    }
     .hero-art :global(.art-left) {
       height: 30rem;
       opacity: 0.55;
@@ -321,6 +330,11 @@ const factIcons = {
     .hero-art :global(.art-right) {
       height: 27rem;
       opacity: 0.6;
+    }
+  }
+  @media (max-width: 900px) {
+    .hero-art :global(.art-left) {
+      display: none;
     }
   }
   @media (max-width: 760px) {
