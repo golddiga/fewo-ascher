@@ -84,11 +84,11 @@ export const flats: Flat[] = [
     cleaningFee: 45,
     extraBeds: 0,
     rooms: [
-      { label: 'Wohn- & Schlafraum', text: 'Fernseher, Schrank, Tisch, Stühle, 2 Schlafcouches' },
-      { label: 'Küchenzeile', text: 'Kühlschrank, Spüle, Herd, Geschirr' },
+      { label: 'Wohn- & Schlafraum', text: 'Doppelbett, Fernseher, Schrank, Esstisch mit 2 Stühlen' },
+      { label: 'Küchenzeile', text: 'Kühlschrank, Spüle, Herd mit Backofen, Mikrowelle, Kaffeemaschine, Wasserkocher, Geschirr' },
       ...shared,
     ],
-    schema: { rooms: 1, beds: 2, bedType: 'Schlafcouch', amenities: ['Küchenzeile', 'Separater Eingang', ...sharedAmenities] },
+    schema: { rooms: 1, beds: 1, bedType: 'Doppelbett', amenities: ['Küchenzeile', 'Separater Eingang', ...sharedAmenities] },
   },
 ];
 
