@@ -5,6 +5,7 @@ import { spokes } from '../data/gaesteinfo-pages';
 
 /** Linien-Icons (24 × 24, stroke = currentColor) – rein dekorativ, die Beschriftung bleibt der Linktext. */
 const icons = {
+  home: 'M3.5 11.5 12 4l8.5 7.5M6 9.6V20h12V9.6M10 20v-5.5h4V20',
   bed: 'M3 19V6M3 15h18v4M21 15v-2.5A3.5 3.5 0 0 0 17.5 9H11v6M7 12.5a1.6 1.6 0 1 0 0-.01',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.6v.01',
   pin: 'M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21zM12 12.3a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
@@ -16,6 +17,7 @@ type IconName = keyof typeof icons;
 
 type Item = { href: string; label: string; icon: IconName; children?: { href: string; label: string }[] };
 const nav: Item[] = [
+  { href: '/', label: 'Startseite', icon: 'home' },
   {
     href: '/wohnungen/',
     label: 'Wohnungen',
@@ -25,9 +27,11 @@ const nav: Item[] = [
       ...flats.map((f) => ({ href: `/wohnungen/${f.slug}/`, label: f.name })),
     ],
   },
+  // Keine Belegungsdaten vorhanden → führt zum Anfrageformular, die Gastgeber antworten mit der Verfügbarkeit.
+  { href: '/kontakt/#anfrage', label: 'Verfügbarkeit', icon: 'calendar' },
   {
     href: '/gaesteinfo/',
-    label: 'Gäste-Info',
+    label: 'Informationen',
     icon: 'info',
     children: [
       { href: '/gaesteinfo/', label: 'Übersicht & Notfallnummern' },
@@ -35,7 +39,6 @@ const nav: Item[] = [
     ],
   },
   { href: '/umgebung/', label: 'Umgebung', icon: 'pin' },
-  { href: '/anfahrt/', label: 'Anfahrt', icon: 'route' },
   { href: '/kontakt/', label: 'Kontakt', icon: 'mail' },
 ];
 const path = Astro.url.pathname;
@@ -47,8 +50,8 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
     <a class="brand" href="/">
       <Logo />
       <span class="brand-text">
-        <strong class="script"><span>Ferienwohnung</span> <span>Ascher</span></strong>
-        <small>Ribnitz-Damgarten · Ostsee<span class="visually-hidden"> – zur Startseite</span></small>
+        <strong class="script"><span>Ferienwohnung</span> <span>Ascher<svg class="heart" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-8.6-9.6C2.6 7.3 4.6 4.5 7.6 4.5c2 0 3.4 1.2 4.4 2.8 1-1.6 2.4-2.8 4.4-2.8 3 0 5 2.8 4.2 6.4-1.1 5-8.6 9.6-8.6 9.6z" /></svg></span></strong>
+        <span class="visually-hidden"> – zur Startseite</span>
       </span>
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="hauptmenue">
@@ -88,12 +91,6 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
             </li>
           ))
         }
-        <li class="cta-li">
-          <a class="btn btn--primary nav-cta" href="/kontakt/#anfrage">
-            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d={icons.calendar} /></svg>
-            Jetzt anfragen
-          </a>
-        </li>
       </ul>
     </nav>
   </div>
@@ -178,7 +175,7 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
     align-items: center;
   }
   .brand strong {
-    font-size: 2.15rem;
+    font-size: 2.35rem;
     line-height: 0.95;
     text-align: center;
     color: var(--brown-900);
@@ -189,14 +186,16 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
   .brand strong span + span {
     font-size: 1.15em;
   }
-  .brand small {
-    display: block;
-    margin-top: 0.3rem;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .heart {
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    margin-left: 0.12em;
+    vertical-align: 0.05em;
+    fill: none;
+    stroke: var(--caramel-700);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
   }
   .nav ul {
     list-style: none;
@@ -315,18 +314,6 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
       display: block;
     }
   }
-  .cta-li {
-    margin-left: 0.6rem;
-    padding-left: 1.1rem;
-    border-left: 1.5px solid var(--sand-300);
-  }
-  .nav-cta {
-    padding: 0.65rem 1.15rem;
-  }
-  .nav-cta .ico {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
   .menu-toggle {
     display: none;
     width: 2.75rem;
@@ -401,10 +388,6 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
     .brand strong span + span {
       font-size: 1em;
     }
-    .brand small {
-      font-size: 0.6rem;
-      letter-spacing: 0.18em;
-    }
     .menu-toggle {
       display: block;
     }
@@ -459,15 +442,6 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href);
     .sub a {
       white-space: normal;
       padding: 0.6rem 0.5rem;
-    }
-    .cta-li {
-      margin: 0.75rem 0 0;
-      padding: 0;
-      border: 0;
-    }
-    .nav-cta {
-      flex: 1;
-      justify-content: center;
     }
   }
 </style>

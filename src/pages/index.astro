@@ -7,10 +7,10 @@ import CreditImage from '../components/CreditImage.astro';
 import Photo from '../components/Photo.astro';
 import { site, flats, features } from '../data/site';
 
-import ogPhoto from '../assets/umgebung/ostsee-strand-dierhagen.jpg';
-// Stimmungsbilder aus dem Gestaltungsentwurf des Kunden (Ausschnitte ohne Text). Rein dekorativ → alt="".
-import duene from '../assets/home/duene-pfahl-seestern.png';
-import strandkorb from '../assets/home/strandkorb-sonnenuntergang.png';
+import { photos } from '../data/photos';
+// Maritime Stimmungsbilder aus dem Gestaltungsentwurf des Kunden (Ausschnitte ohne Schrift). Rein dekorativ → alt="".
+import anker from '../assets/home/anker-poller.png';
+import leuchtturm from '../assets/home/leuchtturm-steuerrad.png';
 import bodden from '../assets/umgebung/saaler-bodden-ribnitz.jpg';
 import haus from '../assets/wohnungen/haus/haus-schillstrasse.jpg';
 import christelImg from '../assets/wohnungen/christel/wohnzimmer.jpg';
@@ -21,53 +21,46 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
 
 /** Linien-Icons für die Vorteile-Leiste (dekorativ). */
 const factIcons = {
-  price: 'M3.5 12.6 11.4 4.7A2 2 0 0 1 12.8 4.1H19a1 1 0 0 1 1 1v6.2a2 2 0 0 1-.6 1.4l-7.9 7.9a1.5 1.5 0 0 1-2.1 0l-5.9-5.9a1.5 1.5 0 0 1 0-2.1zM16 8.1v.01',
-  sea: 'M2.5 15.5c2.4 0 2.4-2 4.8-2s2.4 2 4.8 2 2.4-2 4.8-2 2.4 2 4.6 2M2.5 19.5c2.4 0 2.4-2 4.8-2s2.4 2 4.8 2 2.4-2 4.8-2 2.4 2 4.6 2M7 11a6 6 0 0 1 10.6-3.9',
-  home: 'M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5v-5h4v5',
+  lotus:
+    'M12 19.5c-2.1-1.6-3.2-3.9-3.2-6.5S10 7.6 12 6c2 1.6 3.2 4.4 3.2 7s-1.1 4.9-3.2 6.5zM12 19.5c-3.6 0-6.9-2.3-8.5-6.2 2.2-.4 4.3.2 5.6 1.4M12 19.5c3.6 0 6.9-2.3 8.5-6.2-2.2-.4-4.3.2-5.6 1.4',
+  check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.3l2.8 2.8 5.4-5.6',
 };
+const heart =
+  'M12 20.5s-7.5-4.6-8.6-9.6C2.6 7.3 4.6 4.5 7.6 4.5c2 0 3.4 1.2 4.4 2.8 1-1.6 2.4-2.8 4.4-2.8 3 0 5 2.8 4.2 6.4-1.1 5-8.6 9.6-8.6 9.6z';
 ---
 
 <Base
-  title="Günstige Ferienwohnung Ribnitz-Damgarten, Ostsee | Ascher"
-  description={`Zwei gemütliche Ferienwohnungen in Ribnitz-Damgarten, ca. ${site.distanceToBalticKm} km zur Ostsee. Ab ${minPrice} € pro Nacht inkl. Bettwäsche, Garten mit Grill. Direkt beim Vermieter.`}
-  ogImage={ogPhoto}
-  ogImageAlt="Breiter Sandstrand mit Dünengras an der Ostsee bei Dierhagen"
+  title="Ferienwohnung Ribnitz-Damgarten – gemütlich & günstig | Ascher"
+  description={`Zwei gemütliche Ferienwohnungen in Ribnitz-Damgarten: ruhig, zentral, mit Garten und Grill. Ab ${minPrice} € pro Nacht inkl. Bettwäsche. Direkt beim Vermieter.`}
+  ogImage={photos.christel.og ?? photos.christel.cover}
+  ogImageAlt={photos.christel.ogAlt ?? photos.christel.gallery[0]!.alt}
 >
   <section class="hero wave-bottom">
     <div class="hero-art" aria-hidden="true">
-      <Photo src={duene} alt="" width={duene.width} widths={[duene.width]} sizes="22rem" loading="eager" class="art-left" />
-      <Photo src={strandkorb} alt="" width={strandkorb.width} widths={[strandkorb.width]} sizes="28rem" loading="eager" class="art-right" />
+      <Photo src={anker} alt="" width={anker.width} widths={[anker.width]} sizes="24rem" loading="eager" class="art-left" />
+      <Photo src={leuchtturm} alt="" width={leuchtturm.width} widths={[leuchtturm.width]} sizes="26rem" loading="eager" class="art-right" />
     </div>
     <div class="wrap hero-content">
-      <p class="eyebrow">Ribnitz-Damgarten · Ostsee</p>
       <h1>
-        <span class="h1-main script">Ferienwohnung in Ribnitz-Damgarten</span><span class="visually-hidden"> – </span>
-        <span class="h1-brush script">Ihr ruhiger Ostsee&shy;urlaub</span>
+        <span class="h1-main script">Herzlich Willkommen<svg class="h1-heart" aria-hidden="true" viewBox="0 0 24 24"><path d={heart} /></svg></span>
+        <span class="h1-sub">in der Ferienwohnung Ascher</span><span class="visually-hidden"> – </span>
+        <span class="h1-brush script">Ihr Urlaub in Ribnitz-Damgarten<svg class="brush-heart" aria-hidden="true" viewBox="0 0 24 24"><path d={heart} /></svg></span>
       </h1>
-      <p class="hero-lead">
-        Zwei frisch renovierte Ferienwohnungen mit separatem Eingang, Garten und Grill. Die Ostseestrände erreichen Sie
-        in nur ca. {site.distanceToBalticKm} km.
-      </p>
       <ul class="hero-facts">
         <li>
-          <svg class="fact-ico" aria-hidden="true" viewBox="0 0 24 24"><path d={factIcons.price} /></svg>
-          <span><strong>ab {minPrice} €</strong> pro Nacht</span>
+          <svg class="fact-ico" aria-hidden="true" viewBox="0 0 24 24"><path d={factIcons.lotus} /></svg>
+          <span>Komfortabel<br />und gemütlich</span>
         </li>
         <li>
-          <svg class="fact-ico" aria-hidden="true" viewBox="0 0 24 24"><path d={factIcons.sea} /></svg>
-          <span><strong>{site.distanceToBalticKm} km</strong> zur Ostsee</span>
-        </li>
-        <li>
-          <svg class="fact-ico" aria-hidden="true" viewBox="0 0 24 24"><path d={factIcons.home} /></svg>
-          <span><strong>Direkt</strong> vom Vermieter</span>
+          <svg class="fact-ico" aria-hidden="true" viewBox="0 0 24 24"><path d={factIcons.check} /></svg>
+          <span>Erholung<br />und Entspannung</span>
         </li>
       </ul>
       <div class="hero-actions">
-        <a class="btn btn--primary btn--lg" href="/kontakt/#anfrage">
-          Verfügbarkeit anfragen
+        <a class="btn btn--primary btn--lg" href="/wohnungen/">
+          Jetzt Ferienwohnung entdecken
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 6 6-6 6M13 6l6 6-6 6" /></svg>
         </a>
-        <a class="btn btn--light btn--lg" href="/wohnungen/">Wohnungen &amp; Preise</a>
       </div>
     </div>
   </section>
@@ -75,17 +68,17 @@ const factIcons = {
   <section class="section">
     <div class="wrap grid-2">
       <div>
-        <p class="eyebrow">Herzlich willkommen</p>
-        <h2>Urlaub an der Ostsee – zentral, günstig und persönlich</h2>
+        <p class="eyebrow">Ihre Gastgeber</p>
+        <h2>Urlaub in Ribnitz-Damgarten – zentral, günstig und persönlich</h2>
         <p>
-          Sie suchen eine günstige Ferienwohnung an der Ostsee? Dann sind Sie bei uns genau richtig. Unsere beiden
+          Sie suchen eine günstige Ferienwohnung in Ribnitz-Damgarten? Dann sind Sie bei uns genau richtig. Unsere beiden
           Ferienwohnungen liegen zentral im Ortsteil {site.district} von {site.city} – zwischen den Hansestädten Rostock
           und Stralsund und direkt am Tor zur Halbinsel Fischland-Darß-Zingst.
         </p>
         <p>
           Die Zimmer sind modern ausgestattet und frisch renoviert. Sie wohnen bei uns ruhig, mit eigenem Eingang und
-          Zugang zum Hof mit Gartenmöbeln und Grill – und sind trotzdem in wenigen Minuten am Strand, am Bodden oder in
-          der Altstadt.
+          Zugang zum Hof mit Gartenmöbeln und Grill – und sind trotzdem schnell am Bodden und in der Altstadt. Zur Ostsee
+          sind es ca. {site.distanceToBalticKm} km.
         </p>
         <p>Wenn auch Sie sich bei uns wohlfühlen möchten, sollten Sie rechtzeitig buchen.</p>
         <p class="sign">Ihre Familie Ascher</p>
@@ -130,12 +123,8 @@ const factIcons = {
   <section class="section section--tint" aria-labelledby="umgebung-title">
     <div class="wrap">
       <p class="eyebrow">Ausflüge & Freizeit</p>
-      <h2 id="umgebung-title">Zwischen Bodden, Ostsee und Hansestädten</h2>
+      <h2 id="umgebung-title">Zwischen Bodden, Bernstein und Hansestädten</h2>
       <div class="tiles">
-        <a class="tile-link" href="/umgebung/#ostsee">
-          <strong>Ostseestrände</strong>
-          <span>Fischland-Darß mit Dierhagen und Wustrow – ca. {site.distanceToBalticKm} km entfernt</span>
-        </a>
         <a class="tile-link" href="/umgebung/#bodden">
           <strong>Saaler Bodden</strong>
           <span>Radweg ab Langendamm bis Neuhaus, Segeln, Boddenrundfahrten</span>
@@ -148,6 +137,10 @@ const factIcons = {
           <strong>Familienausflüge</strong>
           <span>Vogelpark Marlow, Freilichtmuseum Klockenhagen, Karls Erlebnis-Dorf</span>
         </a>
+        <a class="tile-link" href="/umgebung/#ostsee">
+          <strong>Ostseestrände</strong>
+          <span>Fischland-Darß mit Dierhagen und Wustrow – ca. {site.distanceToBalticKm} km entfernt</span>
+        </a>
       </div>
       <p class="more"><a href="/umgebung/">Umgebung von Ribnitz-Damgarten entdecken ›</a></p>
     </div>
@@ -158,12 +151,11 @@ const factIcons = {
 
 <style>
   /*
-   * Hero im Stil des Entwurfs: Abendhimmel → Ostsee → Sand als CSS-Verlauf, links Düne mit Pfahl und Seestern,
-   * rechts Strandkorb im Sonnenuntergang. Beide Bilder sitzen unten; ihr Horizont liegt bei ≈ 19.3rem über der
-   * Unterkante – dort liegt auch der Horizont des Verlaufs, damit alles zu einer Szene verschmilzt.
+   * Hero nach dem zweiten Kundenentwurf: goldenes Abendlicht über Gräsern als CSS-Verlauf,
+   * links Anker am Poller, rechts Leuchtturm mit Steuerrad und Windlicht – beide unten verankert,
+   * zur Mitte hin ausgeblendet, damit sie mit dem Verlauf zu einer Szene verschmelzen.
    */
   .hero {
-    --horizon: calc(100% - 19.3rem);
     position: relative;
     isolation: isolate;
     min-height: 41rem;
@@ -171,19 +163,9 @@ const factIcons = {
     align-items: center;
     overflow: hidden;
     background:
-      radial-gradient(ellipse 34% 42% at 50% 44%, rgb(253 248 241 / 92%), rgb(253 248 241 / 55%) 55%, transparent 100%),
-      radial-gradient(ellipse 30% 22% at 78% var(--horizon), rgb(255 214 150 / 70%), transparent 70%),
-      linear-gradient(
-        180deg,
-        #fcf3e6 0%,
-        #fae6cb calc(var(--horizon) - 6rem),
-        #f6d2a1 calc(var(--horizon) - 0.4rem),
-        #c9dcdc var(--horizon),
-        #dfe3d9 calc(var(--horizon) + 3.5rem),
-        #ecd9bd calc(var(--horizon) + 6.5rem),
-        #e2c398 calc(var(--horizon) + 11rem),
-        #d8b585 100%
-      );
+      radial-gradient(ellipse 36% 46% at 50% 46%, rgb(253 246 235 / 95%), rgb(253 246 235 / 60%) 55%, transparent 100%),
+      radial-gradient(ellipse 40% 30% at 50% 72%, rgb(255 220 160 / 55%), transparent 70%),
+      linear-gradient(180deg, #fcf2e3 0%, #f9e6c9 45%, #f3d6a6 66%, #e9c286 82%, #d9ab6c 100%);
   }
   .hero-art {
     position: absolute;
@@ -199,103 +181,113 @@ const factIcons = {
   }
   .hero-art :global(.art-left) {
     left: 0;
-    height: 39rem;
-    -webkit-mask-image: linear-gradient(to right, #000 62%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%);
+    height: 31rem;
+    -webkit-mask-image: linear-gradient(to right, #000 70%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, #000 62%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 18%);
+    mask-image: linear-gradient(to right, #000 70%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%);
     mask-composite: intersect;
   }
   .hero-art :global(.art-right) {
     right: 0;
-    height: 34rem;
-    -webkit-mask-image: linear-gradient(to left, #000 55%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%);
+    height: 38rem;
+    -webkit-mask-image: linear-gradient(to left, #000 62%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 12%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, #000 55%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 22%);
+    mask-image: linear-gradient(to left, #000 62%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 12%);
     mask-composite: intersect;
   }
   .hero-content {
     position: relative;
     text-align: center;
-    padding-block: 4.5rem 6rem;
-    max-width: 48rem;
-  }
-  .hero .eyebrow {
-    color: var(--brown-900);
+    padding-block: 3.5rem 6rem;
+    max-width: 50rem;
   }
   .hero h1 {
-    margin: 0.25rem 0 1.25rem;
+    margin: 0 0 1.5rem;
   }
   .h1-main {
     display: block;
-    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    /* Wie im Entwurf in einer Zeile; darf dafür breiter als der Textblock werden. */
+    margin-inline: -6rem;
+    font-size: clamp(2.7rem, 7.4vw, 5.8rem);
     font-weight: 700;
-    line-height: 1.02;
+    line-height: 1;
     color: var(--brown-900);
   }
-  /* Pinselstrich in Karamell mit weißer Schreibschrift (wie "Ihr Urlaub in …" im Entwurf) */
+  .h1-heart,
+  .brush-heart {
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    margin-left: 0.1em;
+    vertical-align: 0.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+  .h1-sub {
+    display: block;
+    margin-top: 0.4rem;
+    font-family: var(--font-body);
+    font-size: clamp(1.4rem, 3.2vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--brown-900);
+  }
+  /* Pinselstrich in Karamell mit heller Schreibschrift (wie "Ihr Urlaub in …" im Entwurf) */
   .h1-brush {
     display: inline-block;
-    margin-top: 0.7rem;
-    padding: 0.35em 1.1em 0.45em;
-    font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+    margin-top: 1rem;
+    padding: 0.4em 1.2em 0.5em;
+    max-width: 34rem;
+    font-size: clamp(1.7rem, 3.8vw, 2.7rem);
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.12;
     color: var(--white);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'%3E%3Cpath fill='%23a2602b' d='M18 22c60-9 150-14 250-13 110 1 220 3 300 10l-14 6 30 4-22 7 26 8-18 6 20 9-24 7 16 9-26 6 12 9-30 3c-90 9-200 13-300 12-90-1-170-5-230-11l20-5-34-6 26-6-30-8 24-6-20-8 28-5-24-9 30-4-18-8z'/%3E%3Cpath fill='%23b8733a' opacity='.45' d='M40 30c90-8 220-11 340-8 70 2 130 5 170 9-60 2-140 3-230 3-100 0-200 0-280-4z'/%3E%3C/svg%3E")
       center / 100% 100% no-repeat;
     text-shadow: 0 1px 2px rgb(74 44 23 / 35%);
   }
-  .hero-lead {
-    font-size: clamp(1.08rem, 2vw, 1.25rem);
-    color: var(--ink);
-    max-width: 36rem;
-    margin-inline: auto;
-  }
   .hero-facts {
     list-style: none;
     padding: 0;
-    margin: 1.75rem auto 0;
+    margin: 0 auto;
     display: flex;
     justify-content: center;
-    flex-wrap: wrap;
-    max-width: 38rem;
+    max-width: 30rem;
   }
   .hero-facts li {
-    flex: 1 1 9rem;
+    flex: 1 1 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
     padding: 0.25rem 1rem;
-    font-size: 0.98rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
     color: var(--ink);
   }
   .hero-facts li + li {
     border-left: 1.5px solid var(--sand-500);
   }
   .fact-ico {
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.8rem;
+    height: 2.8rem;
     fill: none;
     stroke: var(--caramel-700);
-    stroke-width: 1.4;
+    stroke-width: 1.3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .hero-facts strong {
-    font-weight: 800;
-    color: var(--brown-900);
-  }
   .hero-actions {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
     margin-top: 2rem;
   }
   .btn--lg {
-    padding: 0.95rem 1.8rem;
-    font-size: 1.08rem;
+    padding: 1rem 2.2rem;
+    font-size: 1.15rem;
   }
   .hero.wave-bottom::after {
     content: '';
@@ -309,26 +301,25 @@ const factIcons = {
     mask: var(--wave) center bottom / 100% 100% no-repeat;
     z-index: 1;
   }
-  /* Schmal: Text zuerst auf hellem Himmel, darunter der Strandkorb als Bildstreifen; die Düne entfällt. */
-  @media (max-width: 1100px) {
-    .hero {
-      --horizon: calc(100% - 15.1rem);
+  /* Mittlere Breiten: Text überlappt die Bilder → Creme-Schleier hinter dem Inhalt, Bilder kleiner und blasser. */
+  @media (max-width: 1150px) {
+    .h1-main {
+      margin-inline: 0;
     }
-    /* Text überlappt hier die Bilder: weicher Creme-Schleier direkt hinter dem Inhalt hält ihn lesbar. */
     .hero-content::before {
       content: '';
       position: absolute;
       inset: 1rem -2rem 2.5rem;
       z-index: -1;
-      background: radial-gradient(closest-side, rgb(253 248 241 / 94%) 55%, rgb(253 248 241 / 0%) 100%);
+      background: radial-gradient(closest-side, rgb(253 246 235 / 94%) 55%, rgb(253 246 235 / 0%) 100%);
       pointer-events: none;
     }
     .hero-art :global(.art-left) {
-      height: 30rem;
-      opacity: 0.55;
+      height: 25rem;
+      opacity: 0.6;
     }
     .hero-art :global(.art-right) {
-      height: 27rem;
+      height: 30rem;
       opacity: 0.6;
     }
   }
@@ -337,37 +328,33 @@ const factIcons = {
       display: none;
     }
   }
+  /* Schmal: Text zuerst, darunter der Leuchtturm als Bildstreifen. */
   @media (max-width: 760px) {
     .hero {
-      --horizon: calc(100% - 10.4rem);
       min-height: 0;
       align-items: start;
     }
     .hero-content {
-      padding-block: 3rem 17rem;
-    }
-    .hero-art :global(.art-left) {
-      display: none;
+      padding-block: 2.5rem 18rem;
     }
     .hero-art :global(.art-right) {
       opacity: 1;
       right: 0;
       width: 100%;
-      height: 18rem;
+      height: 19rem;
       object-fit: cover;
-      object-position: 70% 60%;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
-    }
-    .hero-facts {
-      flex-wrap: nowrap;
+      object-position: 60% 30%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
     }
     .hero-facts li {
-      flex: 1 1 0;
-      min-width: 0;
-      padding-inline: 0.4rem;
-      font-size: 0.88rem;
-      line-height: 1.35;
+      padding-inline: 0.5rem;
+      font-size: 1rem;
+    }
+    .btn--lg {
+      padding: 0.9rem 1.3rem;
+      font-size: 1rem;
+      white-space: nowrap;
     }
   }
   .sign {

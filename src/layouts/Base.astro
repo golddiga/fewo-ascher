@@ -11,7 +11,6 @@ import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { site } from '../data/site';
 import { website, lodgingBusiness, webPage, breadcrumbList, type PageType } from '../data/schema';
-import defaultOg from '../assets/umgebung/ostsee-strand-dierhagen.jpg';
 import haus from '../assets/wohnungen/haus/haus-schillstrasse.jpg';
 import christelImg from '../assets/wohnungen/christel/wohnzimmer.jpg';
 import bungalowImg from '../assets/wohnungen/bungalow/garten.jpg';
@@ -39,8 +38,8 @@ interface Props {
 const {
   title,
   description,
-  ogImage = defaultOg,
-  ogImageAlt = 'Ostseestrand mit Dünen bei Dierhagen, nahe Ribnitz-Damgarten',
+  ogImage = haus,
+  ogImageAlt = 'Das Haus der Ferienwohnung Ascher in der Schillstraße in Ribnitz-Damgarten',
   breadcrumbs = [],
   jsonLd = [],
   pageType,
