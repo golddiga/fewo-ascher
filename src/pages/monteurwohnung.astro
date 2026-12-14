@@ -1,0 +1,248 @@
+---
+/**
+ * Landingpage für Monteure, Handwerker und Berufspendler ("Monteurwohnung / Monteurzimmer Ribnitz-Damgarten").
+ * Nur belegte Fakten aus site.ts / gaesteinfo.ts. Bewusst NICHT behauptet, weil vom Vermieter nicht bestätigt:
+ * WLAN, Lkw-/Transporter-Parkplatz, Rabatt für Langzeitmieter, Rechnungsstellung für Firmen.
+ */
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
+import { site, flats, extraBedPerNight } from '../data/site';
+import { faq } from '../data/schema';
+import { photos } from '../data/photos';
+
+const christel = flats.find((f) => f.slug === 'christel')!;
+const bungalow = flats.find((f) => f.slug === 'bungalow')!;
+const maxTotal = flats.reduce((n, f) => n + f.maxGuests, 0);
+const fourPersons = christel.pricePerNight + christel.extraBeds * extraBedPerNight;
+const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
+
+/**
+ * Straßenentfernungen ab Schillstraße 12, berechnet am 14.12.2026 mit OpenStreetMap (Nominatim + OSRM),
+ * auf volle km abgerundet. Bei Änderungen neu berechnen, nicht schätzen.
+ */
+const distances = [
+  { place: 'Marlow', km: 15 },
+  { place: 'Graal-Müritz', km: 19 },
+  { place: 'Poppendorf (Industriestandort bei Rostock)', km: 24 },
+  { place: 'Bad Sülze', km: 25 },
+  { place: 'Barth', km: 26 },
+  { place: 'Rostock, Innenstadt', km: 31 },
+  { place: 'Tessin', km: 31 },
+  { place: 'Rostock, Seehafen / Überseehafen', km: 33 },
+  { place: 'Stralsund, Altstadt', km: 42 },
+];
+
+const questions = [
+  {
+    q: 'Wie viele Monteure können bei Ihnen übernachten?',
+    a: `In der ${christel.name} bis zu ${christel.maxGuests} Personen (2 Betten im Schlafzimmer plus ${christel.extraBeds} Aufbettungen), in der ${bungalow.name} 1–2 Personen (Doppelbett). Beide Wohnungen zusammen bieten Platz für bis zu ${maxTotal} Personen.`,
+  },
+  {
+    q: 'Was kostet eine Monteurwohnung pro Nacht?',
+    a: `Ab ${minPrice} € pro Nacht für den Bungalow (1–2 Personen) bzw. ${christel.pricePerNight} € für die Ferienwohnung Christel (1–2 Personen), jede Aufbettung ${extraBedPerNight} € pro Nacht – mit 4 Personen also ${fourPersons} € pro Nacht. Dazu einmalig ${christel.cleaningFee} € Endreinigung. ${site.vatNote}`,
+  },
+  {
+    q: 'Kann man sich selbst verpflegen?',
+    a: 'Ja. Beide Wohnungen haben eine eigene Küche bzw. Küchenzeile mit Kühlschrank, Herd und Geschirr. Ein Supermarkt liegt ca. 250 m, ein Bäcker ca. 200 m entfernt.',
+  },
+  {
+    q: 'Wie weit ist es nach Rostock und Stralsund?',
+    a: 'Rostock (Innenstadt) liegt ca. 31 km, der Seehafen Rostock ca. 33 km und Stralsund ca. 42 km entfernt (Straßenentfernung). Der Bahnhof Ribnitz-Damgarten Ost mit dem RE 9 nach Rostock und Stralsund ist ca. 900 m entfernt.',
+  },
+  {
+    q: 'Wie kann ich buchen?',
+    a: `Anfragen und Buchungen nehmen wir telefonisch entgegen: mobil ${site.mobile} oder ${site.phone}. Für längere Einsätze besprechen wir Zeitraum und Personenzahl gern persönlich.`,
+  },
+];
+---
+
+<Base
+  title="Monteurwohnung Ribnitz-Damgarten – Monteurzimmer ab 55 €"
+  description={`Monteurwohnung in Ribnitz-Damgarten für 1–${maxTotal} Personen: eigene Küche, separater Eingang, Bettwäsche inklusive. Ca. 31 km nach Rostock, 42 km nach Stralsund.`}
+  breadcrumbs={[{ name: 'Monteurwohnung', href: '/monteurwohnung/' }]}
+  pageType="FAQPage"
+  mainEntity={faq(questions)}
+  ogImage={photos.christel.cover}
+  ogImageAlt={photos.christel.gallery[0]!.alt}
+>
+  <section class="section intro">
+    <div class="wrap grid-2 top">
+      <div>
+        <p class="eyebrow">Für Monteure & Handwerker</p>
+        <h1>Monteurwohnung in Ribnitz-Damgarten</h1>
+        <p class="lead">
+          Unterwegs auf Montage, auf der Baustelle oder im Projekteinsatz zwischen Rostock und Stralsund? Unsere zwei
+          Ferienwohnungen sind auch als Monteurzimmer ideal: eigene Küche, separater Eingang, Bettwäsche inklusive – für
+          1 bis {maxTotal} Personen, direkt vom Vermieter.
+        </p>
+        <ul class="checklist">
+          <li>Eigene Küche bzw. Küchenzeile zur Selbstversorgung</li>
+          <li>Separater Eingang – Sie kommen und gehen unabhängig</li>
+          <li>Öffentliche Parkmöglichkeiten in der Nähe, Fahrradabstellplatz im Hof</li>
+          <li>Bettwäsche inklusive, Zentralheizung – auch im Winter warm</li>
+          <li>Supermarkt ca. 250 m, Bäcker ca. 200 m, Bahnhof Ribnitz-Damgarten Ost ca. 900 m</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn--primary" href={`tel:${site.mobileIntl}`}>Jetzt anrufen: {site.mobile}</a>
+          <a class="btn btn--light" href={`tel:${site.phoneIntl}`}>Festnetz: {site.phone}</a>
+        </div>
+      </div>
+      <figure class="pic">
+        <Photo src={photos.christel.cover} alt={photos.christel.gallery[0]!.alt} width={900} widths={[480, 720, 900]} sizes="(min-width: 60rem) 30rem, 100vw" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="preise-title">
+    <div class="wrap">
+      <h2 id="preise-title">Wohnungen und Preise für Monteure</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Wohnung</th><th scope="col">Personen</th><th scope="col">Schlafen</th><th scope="col">Preis pro Nacht</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="/wohnungen/christel/">{christel.name}</a><br /><span class="sub">ca. {christel.areaM2} m², separates Schlafzimmer</span></th>
+              <td>1–{christel.maxGuests}</td>
+              <td>2 Betten + {christel.extraBeds} Aufbettungen</td>
+              <td>{christel.pricePerNight} € (1–2 Pers.), je Aufbettung + {extraBedPerNight} €</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="/wohnungen/bungalow/">{bungalow.name}</a><br /><span class="sub">ca. {bungalow.areaM2} m², Wohn-/Schlafraum</span></th>
+              <td>1–{bungalow.maxGuests}</td>
+              <td>Doppelbett</td>
+              <td>{bungalow.pricePerNight} €</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Endreinigung einmalig {christel.cleaningFee} € pro Wohnung. {site.vatNote} Handtücher bitte mitbringen. Für längere
+        Einsätze rufen Sie uns einfach an – wir besprechen alles persönlich.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lage-title">
+    <div class="wrap grid-2 top">
+      <div>
+        <h2 id="lage-title">Zentral zwischen Rostock und Stralsund</h2>
+        <p>
+          {site.city} liegt an der B 105 zwischen den Hansestädten Rostock und Stralsund. Von unserer Monteurwohnung im
+          Ortsteil {site.district} erreichen Sie Baustellen und Betriebe in der ganzen Region in kurzer Zeit – und mit
+          dem RE 9 ab Bahnhof Ribnitz-Damgarten Ost auch ohne Auto. Mehr zu Einkauf, Ärzten und Verkehr finden Sie in
+          unserer <a href="/gaesteinfo/">Gäste-Info</a>; den Weg zu uns auf der Seite <a href="/anfahrt/">Anfahrt</a>.
+        </p>
+      </div>
+      <div>
+        <h3 class="dist-title">Entfernungen (Straße)</h3>
+        <table class="dist">
+          <tbody>
+            {distances.map((d) => <tr><th scope="row">{d.place}</th><td>ca. {d.km} km</td></tr>)}
+          </tbody>
+        </table>
+        <p class="sub">Berechnet mit OpenStreetMap ab {site.street}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">Häufige Fragen zur Monteurwohnung</h2>
+      <dl class="faq">
+        {
+          questions.map((f) => (
+            <div>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <CtaBand title="Monteurwohnung in Ribnitz-Damgarten anfragen" />
+</Base>
+
+<style>
+  .intro {
+    padding-top: 2rem;
+  }
+  .top {
+    align-items: start;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .pic {
+    margin: 0;
+  }
+  .pic :global(img) {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 8px solid #fff;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 1.25rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--cream-200);
+    color: var(--brown-900);
+    font-size: 0.95rem;
+  }
+  .sub {
+    font-weight: 400;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .note {
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+  .dist-title {
+    margin-top: 0;
+  }
+  .dist th {
+    font-weight: 600;
+  }
+  .dist td {
+    white-space: nowrap;
+    text-align: right;
+  }
+  .faq {
+    margin: 1.25rem 0 0;
+    display: grid;
+    gap: 1.25rem;
+    max-width: 48rem;
+  }
+  .faq dt {
+    font-weight: 700;
+    color: var(--brown-900);
+    margin-bottom: 0.3rem;
+  }
+  .faq dd {
+    margin: 0;
+  }
+</style>

@@ -6,7 +6,7 @@ interface Props {
 }
 const {
   title = 'Lust auf eine Auszeit? Fragen Sie Ihren Wunschtermin an.',
-  text = 'Schreiben Sie uns oder rufen Sie einfach an – wir melden uns persönlich bei Ihnen. Rechtzeitig buchen lohnt sich, besonders in der Hauptsaison.',
+  text = 'Rufen Sie uns einfach an – wir beraten Sie persönlich. Rechtzeitig buchen lohnt sich, besonders in der Hauptsaison.',
 } = Astro.props;
 ---
 
@@ -17,8 +17,8 @@ const {
       <p>{text}</p>
     </div>
     <div class="actions">
-      <a class="btn btn--primary" href="/kontakt/#anfrage">Anfrage senden</a>
-      <a class="btn btn--light" href={`tel:${site.mobileIntl}`}>Anrufen: {site.mobile}</a>
+      <a class="btn btn--primary" href={`tel:${site.mobileIntl}`}>Anrufen: {site.mobile}</a>
+      <a class="btn btn--light" href={`tel:${site.phoneIntl}`}>Festnetz: {site.phone}</a>
     </div>
   </div>
 </section>

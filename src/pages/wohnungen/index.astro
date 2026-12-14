@@ -22,7 +22,8 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
       <h1>Unsere Ferienwohnungen in Ribnitz-Damgarten</h1>
       <p class="lead">
         Wir vermieten zwei Ferienwohnungen in zentraler Lage – ca. {site.distanceToBalticKm} km von der Ostsee entfernt.
-        Beide sind voll ausgestattet, Bettwäsche ist im Preis enthalten.
+        Beide sind voll ausgestattet, Bettwäsche ist im Preis enthalten. Beruflich unterwegs? Alle Infos für Monteure
+        und Handwerker finden Sie auf unserer Seite <a href="/monteurwohnung/">Monteurwohnung</a>.
       </p>
       <div class="flats">
         {flats.map((flat) => <FlatCard flat={flat} image={photos[flat.slug].cover} headingLevel="h2" />)}
@@ -92,8 +93,9 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
         </ul>
         <h2 class="mt">Fragen zur Buchung?</h2>
         <p>
-          Rufen Sie uns an unter <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a> oder senden Sie uns Ihre
-          <a href="/kontakt/#anfrage">unverbindliche Anfrage</a> mit Reisezeitraum und Personenzahl.
+          Rufen Sie uns an unter <a href={`tel:${site.mobileIntl}`}>{site.mobile}</a> oder
+          <a href={`tel:${site.phoneIntl}`}>{site.phone}</a> – am besten mit Reisezeitraum und Personenzahl. Alle
+          Kontaktdaten finden Sie auf der <a href="/kontakt/">Kontaktseite</a>.
         </p>
       </div>
     </div>

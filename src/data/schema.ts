@@ -54,9 +54,8 @@ export function lodgingBusiness(imageUrls: string[]): Node {
     description: `Zwei Ferienwohnungen in zentraler Lage in ${site.city} (Ortsteil ${site.district}), ca. ${site.distanceToBalticKm} km von der Ostsee entfernt. Vermietung direkt durch die Gastgeber ${site.owners}.`,
     url: abs('/'),
     telephone: site.phoneIntl,
-    email: site.email,
     contactPoint: [
-      { '@type': 'ContactPoint', contactType: 'reservations', telephone: site.phoneIntl, email: site.email, availableLanguage: 'de' },
+      { '@type': 'ContactPoint', contactType: 'reservations', telephone: site.phoneIntl, availableLanguage: 'de' },
       { '@type': 'ContactPoint', contactType: 'reservations', telephone: site.mobileIntl },
     ],
     logo: { '@type': 'ImageObject', '@id': ids.logo, url: abs('/apple-touch-icon.png'), width: 180, height: 180 },
