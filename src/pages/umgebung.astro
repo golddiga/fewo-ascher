@@ -10,66 +10,163 @@ import bodden from '../assets/umgebung/boddenlandschaft-saaler-bodden.jpg';
 import segeln from '../assets/umgebung/segeln-saaler-bodden.jpg';
 import bernstein from '../assets/umgebung/deutsches-bernsteinmuseum.jpg';
 
-const ausflugsziele = [
+type Tag = 'Bei Regen' | 'Mit Kindern' | 'Ganzjährig' | 'Saisonal';
+type Ziel = {
+  name: string;
+  ort: string;
+  /** Straßenentfernung ab Schillstraße 12, OpenStreetMap (Nominatim + OSRM), 17.12.2026, auf volle km abgerundet. */
+  km: number;
+  adresse: string;
+  text: string;
+  highlights: string[];
+  tags: Tag[];
+  url: string;
+};
+
+/**
+ * Angaben nach den offiziellen Websites der Einrichtungen (Stand Dezember 2026), ergänzend Wikipedia.
+ * Bewusst ohne Preise und Öffnungszeiten (ändern sich häufig) – dafür der Link zur Website.
+ */
+const ausflugsziele: Ziel[] = [
+  {
+    name: 'Bodden-Therme',
+    ort: 'Ribnitz-Damgarten',
+    km: 4,
+    adresse: 'Körkwitzer Weg 15, 18311 Ribnitz-Damgarten',
+    text: 'Das Sport- und Erlebnisbad mit Saunalandschaft ist bei jedem Wetter eine gute Idee – nur wenige Autominuten von unseren Ferienwohnungen entfernt. Sportler ziehen im Sportbecken ihre Bahnen, Familien haben im warmen Wellen- und Kinderbecken ihren Spaß.',
+    highlights: [
+      'Sportbecken (28 °C), Wellenbecken (32 °C) und Kinderbecken (33 °C)',
+      'Saunalandschaft mit Außenbecken (32 °C) und Außen-Whirlpool (36 °C)',
+      'Babyschwimmen, Schwimmkurse und Kindergeburtstage',
+    ],
+    tags: ['Bei Regen', 'Mit Kindern', 'Ganzjährig'],
+    url: 'https://www.bodden-therme.de/de/',
+  },
   {
     name: 'Deutsches Bernsteinmuseum',
     ort: 'Ribnitz-Damgarten',
-    text: 'Das Museum im ehemaligen Klarissenkloster zeigt die Welt des „Ostseegolds“ – ein Muss bei schlechtem Wetter.',
+    km: 3,
+    adresse: 'Im Kloster 1–2, 18311 Ribnitz-Damgarten',
+    text: 'Im ehemaligen Klarissenkloster, einem spätmittelalterlichen Backsteinbau, erzählt das Museum die Natur- und Kulturgeschichte des baltischen Bernsteins – des „Ostseegolds“. Ein Muss für jeden Besuch in der Bernsteinstadt und ideal an Regentagen.',
+    highlights: [
+      'Kostbare Stücke wie die „Windsbraut“ und die Etruskische Kette',
+      'Neu: die Bernsteinsammlung der TUI AG mit über 250 Exponaten',
+      'Stadtgeschichts-Ausstellung „Grenzland“ und die Klosterkirche',
+    ],
+    tags: ['Bei Regen', 'Ganzjährig'],
     url: 'https://www.deutsches-bernsteinmuseum.de/',
   },
   {
     name: 'Ostsee-Schmuck Schaumanufaktur',
     ort: 'Ribnitz-Damgarten',
-    text: 'Große Bernstein-Verkaufsausstellung mit Rundgang durch die Schmuckproduktion.',
+    km: 2,
+    adresse: 'An der Mühle 30, 18311 Ribnitz-Damgarten',
+    text: 'Nach eigener Angabe die größte Bernsteinschmuck-Ausstellung Europas. In der gläsernen Produktion sehen Sie, wie aus dem Rohstein ein Schmuckstück wird – und können Bernstein sogar selbst schleifen. Planen Sie etwa ein bis zwei Stunden ein.',
+    highlights: [
+      'Gläserne Produktion: Schmuckherstellung live erleben',
+      'Bernstein selbst schleifen – auch für Familien',
+      'Eintritt frei, Hunde willkommen, Cafeteria mit Getränken',
+    ],
+    tags: ['Bei Regen', 'Mit Kindern', 'Ganzjährig'],
     url: 'https://www.ostseeschmuck.de/',
-  },
-  {
-    name: 'Bodden-Therme',
-    ort: 'Ribnitz-Damgarten',
-    text: 'Sport- und Erlebnisbad mit Saunalandschaft – Erholung zu jeder Jahreszeit.',
-    url: 'https://www.bodden-therme.de/',
   },
   {
     name: 'Freilichtmuseum Klockenhagen',
     ort: 'Klockenhagen',
-    text: 'Bauernhäuser, Gärten, Felder und Tiere aus rund 300 Jahren Kulturgeschichte Mecklenburgs.',
+    km: 11,
+    adresse: 'Mecklenburger Straße 57, 18311 Ribnitz-Damgarten OT Klockenhagen',
+    text: 'Auf rund 5 Hektar zeigt das 1970 gegründete Museum das ländliche Leben in Mecklenburg: Bauernhäuser, Scheunen, Gärten und Hoftiere aus vergangenen Jahrhunderten. Viele Gebäude wurden aus Dörfern des Landes hierher versetzt, darunter eine Fachwerkkirche und eine Bockwindmühle.',
+    highlights: [
+      'Göpelscheune mit 360°-Panorama und Schauwerkstätten',
+      'Für Kinder: Spielplätze, Murmelbahnen und Floßfahren auf dem Museumsteich',
+      'Gaststätte „Up dei Däl“, Bäckerei und Dorfladen',
+    ],
+    tags: ['Mit Kindern', 'Saisonal'],
     url: 'https://freilichtmuseum-klockenhagen.de/',
   },
   {
     name: 'Vogelpark Marlow',
     ort: 'Marlow',
-    text: 'Ein Erlebnis für die ganze Familie mit zahlreichen Vogelarten aus aller Welt.',
+    km: 17,
+    adresse: 'Kölzower Chaussee 1, 18337 Marlow',
+    text: 'Auf 22 Hektar leben Tiere von allen Kontinenten – neben vielen Vogelarten auch Kängurus, Alpakas, Pinguine und Lemuren. In begehbaren Gehegen kommen Sie den Tieren ganz nah, manche dürfen Sie selbst füttern. Ein Ausflug für den ganzen Tag.',
+    highlights: [
+      'Flugshows mit Greifvögeln und Eulen, Pelikan- und Marabu-Show',
+      'Begehbare Gehege, z. B. bei Alpakas und Papageien',
+      'Übernachten in Baumpfahlhäusern möglich',
+    ],
+    tags: ['Mit Kindern', 'Saisonal'],
     url: 'https://vogelpark-marlow.de/',
   },
   {
     name: 'Boddenrundfahrten',
-    ort: 'Nationalpark Vorpommersche Boddenlandschaft',
-    text: 'Mit dem Schiff über die Boddengewässer in den Nationalpark.',
+    ort: 'Ab Hafen Ribnitz',
+    km: 3,
+    adresse: 'Hafen Ribnitz, Am See, 18311 Ribnitz-Damgarten',
+    text: 'Vom Hafen Ribnitz fährt die MS „Boddenkieker“ über den Saaler Bodden nach Dierhagen und Wustrow – ein entspannter Weg zum Fischland, das Fahrrad darf mit. Ab Wustrow geht es mit der MS „Ostseebad Wustrow“ weiter in den Nationalpark Vorpommersche Boddenlandschaft.',
+    highlights: [
+      'Linien- und Rundfahrten Ribnitz – Dierhagen – Wustrow, auch Abendfahrten',
+      'Im Herbst Kranichfahrten ab Wustrow',
+      'Hunde fahren kostenfrei, Fahrräder können mit',
+    ],
+    tags: ['Mit Kindern', 'Saisonal'],
     url: 'https://www.boddenschifffahrt.de/',
   },
   {
     name: 'Ozeaneum Stralsund',
     ort: 'Stralsund',
-    text: 'Lebensgroße Walmodelle, Großaquarien und ein Aquarientunnel in der Hansestadt.',
+    km: 43,
+    adresse: 'Hafeninsel, 18439 Stralsund',
+    text: 'Das Meeresmuseum auf der Hafeninsel von Stralsund wurde 2010 als „Europäisches Museum des Jahres“ ausgezeichnet. Großaquarien zeigen die Unterwasserwelt der nördlichen Meere, in der Ausstellung „Riesen der Meere“ hängen lebensgroße Walmodelle – darunter ein 26 Meter langer Blauwal.',
+    highlights: [
+      'Helgoland-Tunnelaquarium und Becken „Offener Atlantik“',
+      'Humboldt-Pinguine auf der Dachterrasse',
+      'Immersive Show „Die Welt der Wale“',
+    ],
+    tags: ['Bei Regen', 'Mit Kindern', 'Ganzjährig'],
     url: 'https://www.deutsches-meeresmuseum.de/museumsstandorte/ozeaneum/ihr-besuch',
   },
   {
     name: 'Zoo Rostock',
     ort: 'Rostock',
-    text: 'Über 1.700 Tiere in rund 250 Arten – ein Tagesausflug in die Hansestadt.',
+    km: 35,
+    adresse: 'Barnstorfer Ring 1, 18059 Rostock',
+    text: 'Der größte Zoo an der deutschen Ostseeküste lohnt sich zu jeder Jahreszeit. Im Darwineum erleben Sie Gorillas und andere Menschenaffen in einer Tropenhalle samt Ausstellung zur Evolution, im Polarium Eisbären und Pinguine.',
+    highlights: [
+      'Darwineum mit Tropenhalle und Evolutionsausstellung',
+      'Polarium mit Eisbären und Pinguinen',
+      'Im Winter Lichtersaison „ZooLichtZauber“',
+    ],
+    tags: ['Mit Kindern', 'Ganzjährig'],
     url: 'https://www.zoo-rostock.de/',
   },
   {
     name: 'Karls Erlebnis-Dorf',
     ort: 'Rövershagen',
-    text: 'Erdbeerhof mit Spielplätzen, Fahrgeschäften und Hofladen – ideal mit Kindern.',
-    url: 'https://karls.de/',
+    km: 20,
+    adresse: 'Purkshof 2, 18182 Rövershagen',
+    text: 'Rund um Karls Erdbeeren ist ein ganzes Erlebnisdorf entstanden: Fahrgeschäfte und Rutschen, ein Tobeland für drinnen und Manufakturen, in denen Sie Bonbonmachern, Seifensiedern oder der Kaffeerösterei über die Schulter schauen. Im Winter gibt es eine Eislaufbahn.',
+    highlights: [
+      'Fahrgeschäfte, Rutschen und Tobeland für Kinder',
+      'Manufakturen-Markt mit Bonbons, Schokolade, Seife und Kaffee',
+      'Hofladen mit Erdbeer-Spezialitäten und Friedas Hof-Küche',
+    ],
+    tags: ['Mit Kindern', 'Ganzjährig'],
+    url: 'https://www.karls.de/roevershagen',
   },
   {
-    name: 'Insel Rügen',
+    name: 'Insel Rügen: Königsstuhl & Kap Arkona',
     ort: 'Rügen',
-    text: 'Kreideküste mit Königsstuhl, Kap Arkona und Ausflüge nach Hiddensee.',
-    url: 'https://www.ruegen.de/',
+    km: 101,
+    adresse: 'Nationalpark-Zentrum Königsstuhl, Stubbenkammer 2, 18546 Sassnitz',
+    text: 'Ein Tagesausflug zu Deutschlands größter Insel: Im Nationalpark Jasmund stehen die Kreidefelsen und UNESCO-Welterbe-Buchenwälder, am Königsstuhl führt ein barrierefreier Skywalk über die Steilküste. Am Kap Arkona im Norden warten zwei historische Leuchttürme und das Fischerdorf Vitt.',
+    highlights: [
+      'Skywalk Königsstuhl und Erlebnisausstellung im Nationalpark-Zentrum',
+      'Kap Arkona mit Schinkel-Leuchtturm (1827) und Fischerdorf Vitt',
+      'Hinweis: Zum Königsstuhl und zum Kap geht es das letzte Stück per Shuttle, Bahn oder zu Fuß',
+    ],
+    tags: ['Mit Kindern', 'Ganzjährig'],
+    url: 'https://www.koenigsstuhl.com/',
   },
 ];
 
@@ -86,6 +183,7 @@ const attractions = {
       name: z.name,
       description: z.text,
       url: z.url,
+      address: z.adresse,
       containedInPlace: { '@type': 'Place', name: z.ort },
     },
   })),
@@ -95,7 +193,7 @@ const attractions = {
 
 <Base
   title="Umgebung Ribnitz-Damgarten: Bodden, Ostsee & Ausflugsziele"
-  description="Ausflugsziele bei Ribnitz-Damgarten: Ostseestrände am Fischland, Saaler Bodden, Bernsteinmuseum, Vogelpark Marlow, Klockenhagen, Rostock und Stralsund."
+  description="Ausflugsziele bei Ribnitz-Damgarten: Bodden-Therme, Bernsteinmuseum, Vogelpark Marlow, Klockenhagen, Ozeaneum und Ostsee – mit Highlights und Entfernungen."
   ogImage={segeln}
   ogImageAlt="Segelboote auf dem Saaler Bodden vor Ribnitz-Damgarten"
   breadcrumbs={[{ name: 'Umgebung', href: '/umgebung/' }]}
@@ -169,15 +267,29 @@ const attractions = {
           ausflugsziele.map((z) => (
             <li class="card">
               <h3>{z.name}</h3>
-              <p class="ort">{z.ort}</p>
+              <p class="ort">
+                {z.ort} · ca. {z.km} km von uns
+              </p>
+              <ul class="tags" aria-label="Geeignet">
+                {z.tags.map((t) => <li>{t}</li>)}
+              </ul>
               <p>{z.text}</p>
+              <ul class="hl">
+                {z.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+              <p class="adr">{z.adresse}</p>
               <a href={z.url} rel="noopener" target="_blank">
-                Website öffnen<span class="visually-hidden"> ({z.name}, neues Fenster)</span> ↗
+                Öffnungszeiten &amp; Preise auf der Website<span class="visually-hidden"> ({z.name}, neues Fenster)</span> ↗
               </a>
             </li>
           ))
         }
       </ul>
+      <p class="credit">
+        Entfernungen: Straßenentfernung ab unseren Ferienwohnungen, berechnet mit OpenStreetMap. Angaben nach den
+        Websites der Einrichtungen, Stand Dezember 2026. „Saisonal“ heißt: im Winter geschlossen bzw. keine Fahrten –
+        bitte vorab auf der jeweiligen Website prüfen.
+      </p>
       <p>Hunger nach dem Ausflug? Unsere <a href="/gaesteinfo/restaurants/">Restaurant-Tipps für Ribnitz-Damgarten</a>. Praktisches für den Alltag – Apotheken, Ärzte, Einkaufen und Bahnhof – finden Sie in der <a href="/gaesteinfo/">Gäste-Info</a>.</p>
       <p class="credit">Quelle Ortsbeschreibung: Stadt Ribnitz-Damgarten (<a href="https://www.ribnitz-damgarten.de/" rel="noopener">ribnitz-damgarten.de</a>).</p>
     </div>
@@ -203,9 +315,9 @@ const attractions = {
     margin: 0 0 1.5rem;
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
   }
-  .ziele li {
+  .ziele > li {
     padding: 1.25rem 1.25rem 1rem;
     display: flex;
     flex-direction: column;
@@ -222,6 +334,34 @@ const attractions = {
   }
   .ziele p {
     font-size: 0.95rem;
+  }
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .tags li {
+    background: var(--cream-200);
+    color: var(--brown-900);
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .hl {
+    margin: 0 0 0.75rem;
+    padding-left: 1.1rem;
+    font-size: 0.93rem;
+  }
+  .hl li {
+    margin-bottom: 0.25rem;
+  }
+  .ziele .adr {
+    font-size: 0.85rem;
+    color: var(--muted);
   }
   .ziele a {
     margin-top: auto;
