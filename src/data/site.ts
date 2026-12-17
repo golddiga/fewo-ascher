@@ -96,9 +96,10 @@ export const flats: Flat[] = [
     schema: { rooms: 1, beds: 1, bedType: 'Doppelbett', amenities: ['Küchenzeile', 'Separater Eingang', ...sharedAmenities] },
   },
   {
-    // Neu (Dezember 2026), gleiche Adresse (vom Kunden bestätigt). Festpreis für 1–4 Personen. Wohnfläche noch nicht bekannt → areaM2 bewusst leer.
+    // Neu (Dezember 2026), gleiche Adresse (vom Kunden bestätigt). Festpreis für 1–4 Personen. Wohnfläche ca. 60 m² (vom Kunden bestätigt).
     slug: 'inge',
     name: 'Ferienwohnung Inge',
+    areaM2: 60,
     short: 'Hotelähnlich: zwei separate Zimmer mit je zwei Betten und Fernseher, gemeinsame Küche mit Geschirrspüler und modernes Duschbad – für bis zu 4 Personen, ideal für Monteure.',
     forWorkers: true,
     maxGuests: 4,
