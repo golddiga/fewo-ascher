@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import FlatCard from '../components/FlatCard.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -12,11 +11,7 @@ import { photos } from '../data/photos';
 import anker from '../assets/home/anker-poller.png';
 import leuchtturm from '../assets/home/leuchtturm-steuerrad.png';
 import bodden from '../assets/umgebung/saaler-bodden-ribnitz.jpg';
-import haus from '../assets/wohnungen/haus/haus-schillstrasse.jpg';
-import christelImg from '../assets/wohnungen/christel/wohnzimmer.jpg';
-import bungalowImg from '../assets/wohnungen/bungalow/schlafbereich.jpg';
-
-const flatImages = { christel: christelImg, bungalow: bungalowImg };
+import welcome from '../assets/wohnungen/christel/essplatz-sitzecke.jpg';
 const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
 
 /** Linien-Icons für die Vorteile-Leiste (dekorativ). */
@@ -31,7 +26,7 @@ const heart =
 
 <Base
   title="Ferienwohnung Ribnitz-Damgarten – gemütlich & günstig | Ascher"
-  description={`Zwei gemütliche Ferienwohnungen in Ribnitz-Damgarten: ruhig, zentral, mit Garten und Grill. Ab ${minPrice} € pro Nacht inkl. Bettwäsche. Direkt beim Vermieter.`}
+  description={`Drei gemütliche Ferienwohnungen in Ribnitz-Damgarten für 1–4 Personen: ruhig und zentral. Ab ${minPrice} € pro Nacht inkl. Bettwäsche. Direkt beim Vermieter.`}
   ogImage={photos.christel.og ?? photos.christel.cover}
   ogImageAlt={photos.christel.ogAlt ?? photos.christel.gallery[0]!.alt}
 >
@@ -71,25 +66,26 @@ const heart =
         <p class="eyebrow">Ihre Gastgeber</p>
         <h2>Urlaub in Ribnitz-Damgarten – zentral, günstig und persönlich</h2>
         <p>
-          Sie suchen eine günstige Ferienwohnung in Ribnitz-Damgarten? Dann sind Sie bei uns genau richtig. Unsere beiden
+          Sie suchen eine günstige Ferienwohnung in Ribnitz-Damgarten? Dann sind Sie bei uns genau richtig. Unsere drei
           Ferienwohnungen liegen zentral im Ortsteil {site.district} von {site.city} – zwischen den Hansestädten Rostock
           und Stralsund und direkt am Tor zur Halbinsel Fischland-Darß-Zingst.
         </p>
         <p>
-          Die Zimmer sind modern ausgestattet und frisch renoviert. Sie wohnen bei uns ruhig, mit eigenem Eingang und
-          Zugang zum Hof mit Gartenmöbeln und Grill – und sind trotzdem schnell am Bodden und in der Altstadt. Zur Ostsee
+          Die Zimmer sind modern ausgestattet und frisch renoviert. Sie wohnen bei uns ruhig, mit Hof, überdachter
+          Terrasse und Grill – und sind trotzdem schnell am Bodden und in der Altstadt. Zur Ostsee
           sind es ca. {site.distanceToBalticKm} km.
         </p>
         <p>
-          Auch beruflich in der Region? Für Handwerker und Montageteams sind die Wohnungen eine gute
-          <a href="/monteurwohnung/">Monteurwohnung in Ribnitz-Damgarten</a> – mit eigener Küche und separatem Eingang.
+          Auch beruflich in der Region? Unsere <a href="/wohnungen/inge/">Ferienwohnung Inge</a> mit zwei Schlafzimmern
+          ist eine praktische <a href="/monteurwohnung/">Monteurwohnung in Ribnitz-Damgarten</a> – mit eigener Küche
+          und Geschirrspüler.
         </p>
         <p>Wenn auch Sie sich bei uns wohlfühlen möchten, sollten Sie rechtzeitig buchen.</p>
         <p class="sign">Ihre Familie Ascher</p>
       </div>
       <figure class="house">
-        <Image src={haus} alt="Das Haus der Ferienwohnung Ascher in der Schillstraße in Ribnitz-Damgarten" widths={[haus.width]} sizes={`${haus.width}px`} format="webp" quality={78} />
-        <figcaption>Unser Haus in der {site.street}</figcaption>
+        <Photo src={welcome} alt="Ferienwohnung Christel: Essbereich mit Stühlen und Sitzecke mit Sessel" width={720} widths={[480, 720]} sizes="(min-width: 60rem) 30rem, 100vw" />
+        <figcaption>Gemütlich eingerichtet: Blick in die Ferienwohnung Christel</figcaption>
       </figure>
     </div>
   </section>
@@ -97,13 +93,13 @@ const heart =
   <section class="section section--tint" aria-labelledby="wohnungen-title">
     <div class="wrap">
       <p class="eyebrow">Unsere Ferienwohnungen</p>
-      <h2 id="wohnungen-title">Zwei Wohnungen – für Paare, Alleinreisende und kleine Familien</h2>
+      <h2 id="wohnungen-title">Drei Wohnungen – für Paare, Familien, Freunde und Monteure</h2>
       <p class="lead">
-        Beide Wohnungen sind komplett ausgestattet und haben eine eigene Küche bzw. Küchenzeile sowie ein Bad mit Dusche
-        und WC. Bettwäsche ist inklusive.
+        Alle Wohnungen sind komplett ausgestattet und haben eine eigene Küche bzw. Küchenzeile, einen Essbereich, ein
+        Bad mit Dusche und WC sowie Fernseher in allen Wohn- und Schlafräumen. Bettwäsche ist inklusive.
       </p>
       <div class="flats">
-        {flats.map((flat) => <FlatCard flat={flat} image={flatImages[flat.slug]} />)}
+        {flats.map((flat) => <FlatCard flat={flat} image={photos[flat.slug].cover} />)}
       </div>
       <p class="more"><a href="/wohnungen/">Alle Preise und Leistungen im Vergleich ›</a></p>
     </div>
@@ -371,7 +367,7 @@ const heart =
     margin: 0;
     justify-self: center;
   }
-  .house img {
+  .house :global(img) {
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     border: 8px solid #fff;

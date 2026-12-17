@@ -11,9 +11,7 @@ import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { site } from '../data/site';
 import { website, lodgingBusiness, webPage, breadcrumbList, type PageType } from '../data/schema';
-import haus from '../assets/wohnungen/haus/haus-schillstrasse.jpg';
-import christelImg from '../assets/wohnungen/christel/wohnzimmer.jpg';
-import bungalowImg from '../assets/wohnungen/bungalow/schlafbereich.jpg';
+import { photos } from '../data/photos';
 
 export type Crumb = { name: string; href: string };
 type Node = Record<string, unknown>;
@@ -38,8 +36,8 @@ interface Props {
 const {
   title,
   description,
-  ogImage = haus,
-  ogImageAlt = 'Das Haus der Ferienwohnung Ascher in der Schillstraße in Ribnitz-Damgarten',
+  ogImage = photos.christel.og ?? photos.christel.cover,
+  ogImageAlt = photos.christel.ogAlt ?? photos.christel.gallery[0]!.alt,
   breadcrumbs = [],
   jsonLd = [],
   pageType,
@@ -56,7 +54,7 @@ const ogUrl = abs(og.src);
 
 // Ein verknüpfter Graph pro Seite (siehe src/data/schema.ts).
 const businessImages = await Promise.all(
-  [haus, christelImg, bungalowImg].map(async (img) => abs((await getImage({ src: img, format: 'jpg' })).src)),
+  Object.values(photos).map((p) => p.cover).map(async (img) => abs((await getImage({ src: img, format: 'jpg' })).src)),
 );
 const crumbs = breadcrumbs.length ? [{ name: 'Startseite', href: '/' }, ...breadcrumbs] : [];
 const graph = {

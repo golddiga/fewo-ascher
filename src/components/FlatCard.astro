@@ -20,7 +20,7 @@ const href = `/wohnungen/${flat.slug}/`;
   <div class="body">
     <H><a href={href}>{flat.name}</a></H>
     <ul class="facts" aria-label="Eckdaten">
-      <li>ca. {flat.areaM2} m²</li>
+      {flat.areaM2 ? <li>ca. {flat.areaM2} m²</li> : flat.schema.bedrooms && <li>{flat.schema.bedrooms} Schlafzimmer</li>}
       <li>bis {flat.maxGuests} Personen</li>
       {flat.extraBeds > 0 && <li>{flat.extraBeds} Aufbettungen möglich</li>}
     </ul>

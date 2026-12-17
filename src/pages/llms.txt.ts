@@ -4,6 +4,8 @@
  */
 import type { APIRoute } from 'astro';
 import { site, flats, extraBedPerNight } from '../data/site';
+
+const numberWords = ['Keine', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf'];
 import { spokes } from '../data/gaesteinfo-pages';
 
 const u = (path: string) => new URL(path, site.url).href;
@@ -12,7 +14,7 @@ export const GET: APIRoute = () => {
   const lines = [
     `# ${site.name}`,
     '',
-    `> Zwei Ferienwohnungen in ${site.city} (Ortsteil ${site.district}, ${site.region}), ca. ${site.distanceToBalticKm} km von der Ostsee. Vermietung direkt durch die Gastgeber ${site.owners}, ohne Buchungsportal. ${site.vatNote}`,
+    `> ${numberWords[flats.length] ?? flats.length} Ferienwohnungen in ${site.city} (Ortsteil ${site.district}, ${site.region}), ca. ${site.distanceToBalticKm} km von der Ostsee. Vermietung direkt durch die Gastgeber ${site.owners}, ohne Buchungsportal. ${site.vatNote}`,
     '',
     `Adresse: ${site.street}, ${site.postalCode} ${site.city}. Telefon: ${site.phone.replace(/ /g, ' ')}, mobil: ${site.mobile.replace(/ /g, ' ')}. Anfragen und Buchungen ausschließlich telefonisch; Online-Buchung gibt es nicht.`,
     '',
@@ -20,12 +22,12 @@ export const GET: APIRoute = () => {
     '',
     ...flats.map(
       (f) =>
-        `- [${f.name}](${u(`/wohnungen/${f.slug}/`)}): ca. ${f.areaM2} m², bis ${f.maxGuests} Personen, ${f.pricePerNight} € pro Nacht (${f.priceBasis}${
+        `- [${f.name}](${u(`/wohnungen/${f.slug}/`)}): ${f.areaM2 ? `ca. ${f.areaM2} m²` : `${f.schema.bedrooms} Schlafzimmer`}, bis ${f.maxGuests} Personen, ${f.pricePerNight} € pro Nacht (${f.priceBasis}${
           f.extraBeds ? `, Aufbettung ${extraBedPerNight} € pro Nacht` : ''
         }), Endreinigung ${f.cleaningFee} €. ${f.short}`,
     ),
     `- [Preise im Überblick](${u('/wohnungen/')})`,
-    `- [Monteurwohnung](${u('/monteurwohnung/')}): die Wohnungen für Monteure, Handwerker und Berufspendler – bis 6 Personen, eigene Küche, ca. 31 km bis Rostock`,
+    `- [Monteurwohnung](${u('/monteurwohnung/')}): ${flats.filter((f) => f.forWorkers).map((f) => f.name).join(', ')} für Monteure, Handwerker und Berufspendler – bis ${Math.max(...flats.filter((f) => f.forWorkers).map((f) => f.maxGuests))} Personen, eigene Küche, ca. 31 km bis Rostock`,
     '',
     '## Anfrage & Anfahrt',
     '',

@@ -129,7 +129,7 @@ test('every indexable page is in the sitemap and nothing else', () => {
 });
 
 test('legacy Joomla URLs still resolve (same paths as the old site)', () => {
-  for (const p of ['/wohnungen/', '/wohnungen/christel/', '/wohnungen/bungalow/', '/umgebung/', '/kontakt/', '/anfahrt/', '/impressum/', '/datenschutz/']) {
+  for (const p of ['/wohnungen/', '/wohnungen/christel/', '/wohnungen/bungalow/', '/wohnungen/inge/', '/umgebung/', '/kontakt/', '/anfahrt/', '/impressum/', '/datenschutz/']) {
     assert.ok(exists(p), `missing legacy path ${p}`);
   }
 });

@@ -16,22 +16,26 @@ interface Props {
 }
 const { flat } = Astro.props;
 const p = photos[flat.slug];
-const other = flats.find((f) => f.slug !== flat.slug)!;
+const others = flats.filter((f) => f.slug !== flat.slug);
 const shortName = flat.name.replace('Ferienwohnung ', '');
+const area = flat.areaM2 ? `ca. ${flat.areaM2} m²` : null;
+const titleFact = area ? area.replace('ca. ', '') : `${flat.schema.bedrooms ?? 1} Schlafzimmer`;
 
 const schemaImages = await Promise.all(
   p.gallery.map(async (g) => new URL((await getImage({ src: g.src, format: 'jpg' })).src, site.url).href),
 );
 
-const intro =
-  flat.slug === 'christel'
-    ? `Die Ferienwohnung Christel bietet auf ca. ${flat.areaM2} m² ein separates Schlafzimmer, ein gemütliches Wohnzimmer und eine eigene Küche mit Essplatz. Mit zwei möglichen Aufbettungen finden hier bis zu ${flat.maxGuests} Personen Platz – ideal für Paare oder eine kleine Familie.`
-    : `Der Bungalow ist mit ca. ${flat.areaM2} m² unsere kompakte Ferienwohnung für 1–2 Personen: ein heller Wohn- und Schlafraum mit Doppelbett und Essplatz, eine Küchenzeile, ein eigenes Duschbad und ein separater Eingang direkt zum Hof mit Gartenmöbeln und Grill.`;
+const intros: Record<Flat['slug'], string> = {
+  christel: `Die Ferienwohnung Christel bietet auf ca. ${flat.areaM2} m² ein separates Schlafzimmer, ein gemütliches Wohnzimmer, einen Essbereich mit 4 Stühlen und eine eigene Küche mit Geschirrspüler. Mit zwei möglichen Aufbettungen finden hier bis zu ${flat.maxGuests} Personen Platz – ideal für Paare oder eine kleine Familie.`,
+  bungalow: `Der Bungalow ist mit ca. ${flat.areaM2} m² unsere kompakte Ferienwohnung für 1–2 Personen: ein heller Wohn- und Schlafraum mit Doppelbett, ein Essbereich, eine Küchenzeile, ein eigenes Duschbad und ein separater Eingang direkt zum Hof mit überdachter Terrasse und Grill.`,
+  inge: `Die Ferienwohnung Inge ist hotelähnlich eingerichtet: zwei Schlafzimmer mit je zwei Betten und Fernseher, eine Küche mit Geschirrspüler und Esstisch sowie ein modernes Duschbad – ein Wohnzimmer gibt es nicht. Platz für bis zu ${flat.maxGuests} Personen, ideal für Freunde, Familien und als Monteurwohnung.`,
+};
+const intro = intros[flat.slug];
 ---
 
 <Base
-  title={`${flat.name}, Ribnitz-Damgarten – ${flat.areaM2} m², ${flat.pricePerNight} €`}
-  description={`${flat.name} in Ribnitz-Damgarten: ca. ${flat.areaM2} m², bis ${flat.maxGuests} Personen, ${flat.pricePerNight} € pro Nacht inkl. Bettwäsche. Fotos, Ausstattung, Preise – ca. ${site.distanceToBalticKm} km zur Ostsee.`}
+  title={`${flat.name}, Ribnitz-Damgarten – ${titleFact}, ${flat.pricePerNight} €`}
+  description={`${flat.name} in Ribnitz-Damgarten: ${area ?? `${flat.schema.bedrooms} Schlafzimmer`}, bis ${flat.maxGuests} Personen, ${flat.pricePerNight} € pro Nacht inkl. Bettwäsche. Fotos, Ausstattung, Preise – ca. ${site.distanceToBalticKm} km zur Ostsee.`}
   ogImage={p.og ?? p.cover}
   breadcrumbs={[
     { name: 'Wohnungen & Preise', href: '/wohnungen/' },
@@ -47,7 +51,7 @@ const intro =
         <p class="eyebrow">Ferienwohnung · {site.city}</p>
         <h1>{flat.name}</h1>
         <ul class="facts" aria-label="Eckdaten">
-          <li>ca. {flat.areaM2} m²</li>
+          {area ? <li>{area}</li> : <li>{flat.schema.bedrooms} Schlafzimmer</li>}
           <li>bis {flat.maxGuests} Personen</li>
           <li>Bettwäsche inklusive</li>
           <li>{site.distanceToBalticKm} km zur Ostsee</li>
@@ -91,8 +95,14 @@ const intro =
       <div>
         <h2 id="ausstattung">Ausstattung</h2>
         <dl class="rooms">
-          <dt>Wohnfläche</dt>
-          <dd>ca. {flat.areaM2} m²</dd>
+          {
+            area && (
+              <>
+                <dt>Wohnfläche</dt>
+                <dd>{area}</dd>
+              </>
+            )
+          }
           {
             flat.rooms.map((r) => (
               <>
@@ -106,16 +116,30 @@ const intro =
       <div>
         <h2>Lage</h2>
         <p>
-          Die Wohnung liegt in der {site.street} im Ortsteil {site.district} – zentral in {site.city}. Parkmöglichkeiten
-          gibt es öffentlich in der Nähe, Fahrräder können Sie auf dem Hof abstellen. Zur Ostsee sind es ca.
+          Die Wohnung liegt in der {site.street} im Ortsteil {site.district} – zentral in {site.city}. Zur Ostsee sind es ca.
           {site.distanceToBalticKm} km. Der <a href="/gaesteinfo/einkaufen/">nächste Supermarkt</a> ist rund 250 m entfernt, die
           <a href="/gaesteinfo/apotheken/">nächste Apotheke</a> rund 100 m – mehr in unserer <a href="/gaesteinfo/">Gäste-Info</a>. <a href="/anfahrt/">Anfahrt ansehen</a> · <a href="/umgebung/">Ausflugsziele in der Umgebung</a>
         </p>
+        {
+          flat.forWorkers && (
+            <p>
+              Beruflich in der Region? Alles für Monteure und Handwerker – Preise, Entfernungen nach Rostock und Stralsund –
+              finden Sie auf unserer Seite <a href="/monteurwohnung/">Monteurwohnung in Ribnitz-Damgarten</a>.
+            </p>
+          )
+        }
         <h2 class="mt">Auch interessant</h2>
+        <ul>
+          {
+            others.map((o) => (
+              <li>
+                <a href={`/wohnungen/${o.slug}/`}>{o.name}</a> – bis {o.maxGuests} Personen, {o.pricePerNight} € pro Nacht
+              </li>
+            ))
+          }
+        </ul>
         <p>
-          Sie reisen zu zweit und möchten {flat.slug === 'christel' ? 'etwas günstiger' : 'mehr Platz und ein separates Schlafzimmer'}?
-          Werfen Sie einen Blick auf die <a href={`/wohnungen/${other.slug}/`}>{other.name}</a> (ca. {other.areaM2} m², ab {other.pricePerNight} €)
-          oder vergleichen Sie <a href="/wohnungen/#preise">beide Wohnungen und Preise</a>.
+          Oder vergleichen Sie <a href="/wohnungen/#preise">alle Ferienwohnungen und Preise</a>.
         </p>
       </div>
     </div>

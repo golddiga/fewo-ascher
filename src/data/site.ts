@@ -32,10 +32,13 @@ export const site = {
 export const extraBedPerNight = 8;
 
 export type Flat = {
-  slug: 'christel' | 'bungalow';
+  slug: 'christel' | 'bungalow' | 'inge';
   name: string;
   short: string;
-  areaM2: number;
+  /** Wohnfläche in m²; leer lassen, solange sie nicht vom Vermieter bestätigt ist (wird dann nicht angezeigt). */
+  areaM2?: number;
+  /** Auch als Monteurwohnung angeboten (Seite /monteurwohnung/). */
+  forWorkers?: boolean;
   maxGuests: number;
   pricePerNight: number;
   priceBasis: string;
@@ -46,32 +49,33 @@ export type Flat = {
   schema: { rooms: number; bedrooms?: number; beds: number; bedType?: string; amenities: string[] };
 };
 
-const sharedAmenities = ['Dusche und WC', 'Fernseher', 'Zentralheizung', 'Bettwäsche inklusive', 'Gartenmöbel und Grill', 'Fahrradabstellplatz'];
+export const cleaningFee = 50;
 
-const shared = [
-  { label: 'Bad', text: 'Dusche, WC, fließend Kalt- und Warmwasser' },
-  { label: 'Hof', text: 'Gartenmöbel, Grill, Fahrradabstellplatz' },
-  { label: 'Sonstiges', text: 'Zentralheizung, Bettwäsche inklusive – Handtücher bitte mitbringen' },
-];
+const sharedAmenities = ['Dusche und WC', 'Fernseher', 'Zentralheizung', 'Bettwäsche inklusive', 'Überdachte Terrasse', 'Gartenmöbel und Grill', 'Fahrradabstellplatz'];
+
+const hof = { label: 'Hof', text: 'Überdachte Terrasse, Gartenmöbel, Grill, Fahrradabstellplatz' };
+const sonstiges = { label: 'Sonstiges', text: 'Zentralheizung, Bettwäsche inklusive – Handtücher bitte mitbringen' };
+const shared = [{ label: 'Bad', text: 'Dusche, WC, fließend Kalt- und Warmwasser' }, hof, sonstiges];
 
 export const flats: Flat[] = [
   {
     slug: 'christel',
     name: 'Ferienwohnung Christel',
-    short: 'Ca. 40 m² mit separatem Schlafzimmer, Wohnzimmer und eigener Küche – ideal für Paare, mit Aufbettung für bis zu 4 Personen.',
+    short: 'Ca. 40 m² mit separatem Schlafzimmer, Wohnzimmer, Essbereich und eigener Küche mit Geschirrspüler – ideal für Paare, mit Aufbettung für bis zu 4 Personen.',
     areaM2: 40,
     maxGuests: 4,
     pricePerNight: 65,
     priceBasis: '1–2 Personen',
-    cleaningFee: 45,
+    cleaningFee,
     extraBeds: 2,
     rooms: [
       { label: 'Wohnzimmer', text: 'Fernseher, Schränke, Tisch, Sessel, Couch' },
-      { label: 'Schlafzimmer', text: '2 Betten, 1 Schrank' },
-      { label: 'Küche', text: 'Kühlschrank, Spüle, Herd, Geschirr, Tisch, Stühle' },
+      { label: 'Schlafzimmer', text: '2 Betten, Schrank, Fernseher' },
+      { label: 'Essbereich', text: 'Esstisch mit 4 Stühlen' },
+      { label: 'Küche', text: 'Geschirrspüler, Kühlschrank, Herd mit Backofen, Mikrowelle, Spüle – Grundausstattung vorhanden' },
       ...shared,
     ],
-    schema: { rooms: 2, bedrooms: 1, beds: 2, amenities: ['Küche', ...sharedAmenities] },
+    schema: { rooms: 2, bedrooms: 1, beds: 2, amenities: ['Küche', 'Geschirrspüler', ...sharedAmenities] },
   },
   {
     slug: 'bungalow',
@@ -81,23 +85,44 @@ export const flats: Flat[] = [
     maxGuests: 2,
     pricePerNight: 55,
     priceBasis: '1–2 Personen',
-    cleaningFee: 45,
+    cleaningFee,
     extraBeds: 0,
     rooms: [
-      { label: 'Wohn- & Schlafraum', text: 'Doppelbett, Fernseher, Schrank, Esstisch mit 2 Stühlen' },
+      { label: 'Wohn- & Schlafraum', text: 'Doppelbett, Fernseher, Schrank' },
+      { label: 'Essbereich', text: 'Esstisch mit 2 Stühlen' },
       { label: 'Küchenzeile', text: 'Kühlschrank, Spüle, Herd mit Backofen, Mikrowelle, Kaffeemaschine, Wasserkocher, Geschirr' },
       ...shared,
     ],
     schema: { rooms: 1, beds: 1, bedType: 'Doppelbett', amenities: ['Küchenzeile', 'Separater Eingang', ...sharedAmenities] },
+  },
+  {
+    // Neu (Dezember 2026). Wohnfläche noch nicht bekannt → areaM2 bewusst leer.
+    slug: 'inge',
+    name: 'Ferienwohnung Inge',
+    short: 'Hotelähnliche Wohnung mit zwei Schlafzimmern, Küche mit Geschirrspüler und modernem Duschbad – für bis zu 4 Personen, ideal auch für Monteure.',
+    forWorkers: true,
+    maxGuests: 4,
+    pricePerNight: 90,
+    priceBasis: 'die ganze Wohnung (bis 4 Personen)',
+    cleaningFee,
+    extraBeds: 0,
+    rooms: [
+      { label: 'Schlafzimmer 1', text: '2 Betten, Kleiderschrank, Kommode, Fernseher' },
+      { label: 'Schlafzimmer 2', text: '2 Betten, Kommode, Fernseher, Tisch mit 2 Stühlen' },
+      { label: 'Küche', text: 'Geschirrspüler, Kühlschrank, Kochfeld, Backofen, Mikrowelle, Kaffeemaschine, Wasserkocher, Toaster, Esstisch – Grundausstattung vorhanden' },
+      { label: 'Bad', text: 'Bodengleiche Dusche, WC, Waschtisch mit beleuchtetem Spiegel, Handtuchheizkörper' },
+      { label: 'Hinweis', text: 'Kein Wohnzimmer – die Wohnung ist hotelähnlich mit zwei Schlafzimmern eingerichtet' },
+      sonstiges,
+    ],
+    schema: { rooms: 2, bedrooms: 2, beds: 4, amenities: ['Küche', 'Geschirrspüler', 'Dusche und WC', 'Fernseher', 'Zentralheizung', 'Bettwäsche inklusive'] },
   },
 ];
 
 export const features = [
   'Zentrale Lage in Ribnitz-Damgarten',
   `Ostsee in ca. ${site.distanceToBalticKm} km erreichbar`,
-  'Separater Eingang',
-  'Öffentliche Parkmöglichkeiten',
-  'Hof mit Gartenmöbeln & Grill',
+  'Fernseher in allen Wohn- und Schlafräumen',
+  'Hof mit überdachter Terrasse & Grill',
   'Fahrradabstellplatz',
   'Bettwäsche inklusive',
   'Zentralheizung – auch im Winter gemütlich',

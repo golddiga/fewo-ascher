@@ -11,7 +11,7 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
 
 <Base
   title="Ferienwohnungen & Preise in Ribnitz-Damgarten | Ascher"
-  description={`Ferienwohnung Christel (ca. 40 m²) und Bungalow (ca. 30 m²) in Ribnitz-Damgarten: Ausstattung, Preise ab ${minPrice} € pro Nacht, Endreinigung, Aufbettung.`}
+  description={`Ferienwohnungen Christel, Bungalow und Inge in Ribnitz-Damgarten für 1–4 Personen: Fotos, Ausstattung und Preise ab ${minPrice} € pro Nacht inkl. Bettwäsche.`}
   breadcrumbs={[{ name: 'Wohnungen & Preise', href: '/wohnungen/' }]}
   pageType="CollectionPage"
   mainEntity={linkList('Ferienwohnungen in Ribnitz-Damgarten', flats.map((f) => ({ name: f.name, href: `/wohnungen/${f.slug}/` })))}
@@ -21,9 +21,10 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
       <p class="eyebrow">Wohnungen & Preise</p>
       <h1>Unsere Ferienwohnungen in Ribnitz-Damgarten</h1>
       <p class="lead">
-        Wir vermieten zwei Ferienwohnungen in zentraler Lage – ca. {site.distanceToBalticKm} km von der Ostsee entfernt.
-        Beide sind voll ausgestattet, Bettwäsche ist im Preis enthalten. Beruflich unterwegs? Alle Infos für Monteure
-        und Handwerker finden Sie auf unserer Seite <a href="/monteurwohnung/">Monteurwohnung</a>.
+        Wir vermieten drei Ferienwohnungen in zentraler Lage – ca. {site.distanceToBalticKm} km von der Ostsee entfernt.
+        Alle sind voll ausgestattet, Bettwäsche ist im Preis enthalten. Beruflich unterwegs? Die
+        <a href="/wohnungen/inge/">Ferienwohnung Inge</a> mit zwei Schlafzimmern eignet sich auch als
+        <a href="/monteurwohnung/">Monteurwohnung</a>.
       </p>
       <div class="flats">
         {flats.map((flat) => <FlatCard flat={flat} image={photos[flat.slug].cover} headingLevel="h2" />)}
@@ -46,11 +47,15 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
           <tbody>
             <tr>
               <th scope="row">Wohnfläche</th>
-              {flats.map((f) => <td>ca. {f.areaM2} m²</td>)}
+              {flats.map((f) => <td>{f.areaM2 ? `ca. ${f.areaM2} m²` : '–'}</td>)}
             </tr>
             <tr>
-              <th scope="row">Preis pro Nacht (1–2 Personen)</th>
-              {flats.map((f) => <td><strong>{f.pricePerNight} €</strong></td>)}
+              <th scope="row">Schlafzimmer</th>
+              {flats.map((f) => <td>{f.schema.bedrooms ? f.schema.bedrooms : 'Wohn-/Schlafraum'}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">Preis pro Nacht</th>
+              {flats.map((f) => <td><strong>{f.pricePerNight} €</strong><br /><span class="sub">{f.priceBasis}</span></td>)}
             </tr>
             <tr>
               <th scope="row">Aufbettung</th>
@@ -74,15 +79,13 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
   <section class="section" aria-labelledby="leistungen">
     <div class="wrap grid-2 top">
       <div>
-        <h2 id="leistungen">In beiden Wohnungen inklusive</h2>
+        <h2 id="leistungen">In allen Wohnungen inklusive</h2>
         <ul class="checklist">
-          <li>Wohnbereich mit Fernseher</li>
-          <li>Küche bzw. Küchenzeile mit Spüle, Kühlschrank, Herd und Geschirr</li>
-          <li>Separates Schlafzimmer (Christel) bzw. Doppelbett im Wohn-/Schlafraum (Bungalow)</li>
+          <li>Fernseher in allen Wohn- und Schlafräumen</li>
+          <li>Küche bzw. Küchenzeile mit Kühlschrank, Herd und Grundausstattung; Geschirrspüler in Christel und Inge</li>
+          <li>Essbereich</li>
           <li>Bettwäsche</li>
-          <li>Bad mit Dusche, WC, fließend Kalt- und Warmwasser</li>
-          <li>Hof mit Gartenmöbeln und Grill</li>
-          <li>Fahrradabstellplatz, öffentliche Parkmöglichkeiten</li>
+          <li>Bad mit Dusche und WC</li>
           <li>Zentralheizung</li>
         </ul>
       </div>
@@ -145,6 +148,10 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
   }
   tbody th {
     font-weight: 600;
+    color: var(--muted);
+  }
+  .sub {
+    font-size: 0.85rem;
     color: var(--muted);
   }
   .note {
