@@ -28,7 +28,7 @@ const schemaImages = await Promise.all(
 const intros: Record<Flat['slug'], string> = {
   christel: `Die Ferienwohnung Christel bietet auf ca. ${flat.areaM2} m² ein separates Schlafzimmer, ein gemütliches Wohnzimmer, einen Essbereich mit 4 Stühlen und eine eigene Küche mit Geschirrspüler. Mit zwei möglichen Aufbettungen finden hier bis zu ${flat.maxGuests} Personen Platz – ideal für Paare oder eine kleine Familie.`,
   bungalow: `Der Bungalow ist mit ca. ${flat.areaM2} m² unsere kompakte Ferienwohnung für 1–2 Personen: ein heller Wohn- und Schlafraum mit Doppelbett, ein Essbereich, eine Küchenzeile, ein eigenes Duschbad und ein separater Eingang direkt zum Hof mit überdachter Terrasse und Grill.`,
-  inge: `Die Ferienwohnung Inge ist hotelähnlich eingerichtet: zwei Schlafzimmer mit je zwei Betten und Fernseher, eine Küche mit Geschirrspüler und Esstisch sowie ein modernes Duschbad – ein Wohnzimmer gibt es nicht. Platz für bis zu ${flat.maxGuests} Personen, ideal für Freunde, Familien und als Monteurwohnung.`,
+  inge: `Die Ferienwohnung Inge ist hotelähnlich aufgeteilt: zwei separate Zimmer mit je zwei Betten und eigenem Fernseher, dazu eine gemeinsam genutzte Küche mit Geschirrspüler und Esstisch sowie ein modernes Duschbad – ein Wohnzimmer gibt es nicht. Platz für bis zu ${flat.maxGuests} Personen, ideal für Monteure, Kollegen und Freunde.`,
 };
 const intro = intros[flat.slug];
 ---

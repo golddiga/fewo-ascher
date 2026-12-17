@@ -7,12 +7,16 @@
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Photo from '../components/Photo.astro';
-import { site, flats } from '../data/site';
+import { site, flats, extraBedPerNight } from '../data/site';
 import { faq } from '../data/schema';
 import { photos } from '../data/photos';
 
-// Als Monteurwohnung bieten wir bewusst nur die dafür vorgesehene Wohnung an (Kundenwunsch Dez. 2026: Inge).
+// Inge (separate Zimmer, gemeinsame Küche und Bad) wird hervorgehoben; Christel und Bungalow stehen ebenfalls zur Verfügung.
 const inge = flats.find((f) => f.forWorkers)!;
+const christel = flats.find((f) => f.slug === 'christel')!;
+const bungalow = flats.find((f) => f.slug === 'bungalow')!;
+const maxTotal = flats.reduce((n, f) => n + f.maxGuests, 0);
+const christelFull = christel.pricePerNight + christel.extraBeds * extraBedPerNight;
 const pics = photos[inge.slug];
 const bedrooms = pics.gallery.slice(0, 2);
 
@@ -35,15 +39,15 @@ const distances = [
 const questions = [
   {
     q: 'Wie viele Monteure können bei Ihnen übernachten?',
-    a: `Die ${inge.name} bietet Platz für bis zu ${inge.maxGuests} Personen: zwei Schlafzimmer mit je zwei Betten und eigenem Fernseher.`,
+    a: `In der ${inge.name} bis zu ${inge.maxGuests} Personen in zwei separaten Zimmern mit je zwei Betten und eigenem Fernseher. Zusätzlich bietet die ${christel.name} Platz für bis zu ${christel.maxGuests} Personen (mit Aufbettung) und der Bungalow für 1–2 Personen – zusammen bis zu ${maxTotal} Personen.`,
   },
   {
-    q: 'Was kostet die Monteurwohnung pro Nacht?',
-    a: `${inge.pricePerNight} € pro Nacht für ${inge.priceBasis}, dazu einmalig ${inge.cleaningFee} € Endreinigung. Bettwäsche ist inklusive. ${site.vatNote}`,
+    q: 'Was kostet eine Monteurwohnung pro Nacht?',
+    a: `Die ${inge.name} kostet ${inge.pricePerNight} € pro Nacht für ${inge.priceBasis}. Die ${christel.name} kostet ${christel.pricePerNight} € für 1–2 Personen plus ${extraBedPerNight} € je Aufbettung (mit 4 Personen also ${christelFull} €), der Bungalow ${bungalow.pricePerNight} € für 1–2 Personen. Dazu einmalig ${inge.cleaningFee} € Endreinigung pro Wohnung. Bettwäsche ist inklusive. ${site.vatNote}`,
   },
   {
     q: 'Kann man sich selbst verpflegen?',
-    a: 'Ja. Die Wohnung hat eine eigene Küche mit Geschirrspüler, Kühlschrank, Kochfeld, Backofen, Mikrowelle, Kaffeemaschine und Esstisch. Ein Supermarkt liegt ca. 250 m, ein Bäcker ca. 200 m entfernt.',
+    a: 'Ja. In der Ferienwohnung Inge teilen sich die beiden Zimmer eine Küche mit Geschirrspüler, Kühlschrank, Kochfeld, Backofen, Mikrowelle, Kaffeemaschine und Esstisch. Christel hat eine eigene Küche, der Bungalow eine Küchenzeile. Ein Supermarkt liegt ca. 250 m, ein Bäcker ca. 200 m entfernt.',
   },
   {
     q: 'Wie weit ist es nach Rostock und Stralsund?',
@@ -54,11 +58,11 @@ const questions = [
     a: `Anfragen und Buchungen nehmen wir telefonisch entgegen: mobil ${site.mobile} oder ${site.phone}. Für längere Einsätze besprechen wir Zeitraum und Personenzahl gern persönlich.`,
   },
 ];
-------
+---
 
 <Base
-  title="Monteurwohnung Ribnitz-Damgarten – 2 Schlafzimmer, bis 4 Pers."
-  description={`Monteurwohnung in Ribnitz-Damgarten: 2 Schlafzimmer für bis zu ${inge.maxGuests} Personen, Küche mit Geschirrspüler, Bettwäsche inklusive. Ca. 31 km nach Rostock.`}
+  title="Monteurzimmer & Monteurwohnung Ribnitz-Damgarten | Ascher"
+  description={`Monteurzimmer in Ribnitz-Damgarten: 2 separate Zimmer mit gemeinsamer Küche und Bad, dazu 2 Wohnungen – bis ${maxTotal} Personen. Ca. 31 km nach Rostock.`}
   breadcrumbs={[{ name: 'Monteurwohnung', href: '/monteurwohnung/' }]}
   pageType="FAQPage"
   mainEntity={faq(questions)}
@@ -69,16 +73,18 @@ const questions = [
     <div class="wrap grid-2 top">
       <div>
         <p class="eyebrow">Für Monteure & Handwerker</p>
-        <h1>Monteurwohnung in Ribnitz-Damgarten</h1>
+        <h1>Monteurzimmer &amp; Monteurwohnung in Ribnitz-Damgarten</h1>
         <p class="lead">
           Unterwegs auf Montage, auf der Baustelle oder im Projekteinsatz zwischen Rostock und Stralsund? Unsere
-          <a href={`/wohnungen/${inge.slug}/`}>{inge.name}</a> ist als Monteurwohnung ideal: zwei Schlafzimmer, eigene
-          Küche, Bettwäsche inklusive – für 1 bis {inge.maxGuests} Personen, direkt vom Vermieter.
+          <a href={`/wohnungen/${inge.slug}/`}>{inge.name}</a> ist wie gemacht für Monteure: zwei separate Zimmer mit
+          je zwei Betten, dazu gemeinsame Küche und Duschbad – für bis zu {inge.maxGuests} Personen. Für größere Teams
+          stehen zusätzlich die Ferienwohnungen Christel und Bungalow bereit, insgesamt bis zu {maxTotal} Personen,
+          direkt vom Vermieter.
         </p>
         <ul class="checklist">
-          <li>Zwei Schlafzimmer mit je zwei Betten und Fernseher</li>
-          <li>Eigene Küche mit Geschirrspüler zur Selbstversorgung</li>
-          <li>Modernes Duschbad mit bodengleicher Dusche</li>
+          <li>Zwei separate Zimmer mit je zwei Betten und Fernseher</li>
+          <li>Gemeinsame Küche mit Geschirrspüler zur Selbstversorgung</li>
+          <li>Gemeinsames, modernes Duschbad mit bodengleicher Dusche</li>
           <li>Bettwäsche inklusive, Zentralheizung – auch im Winter warm</li>
           <li>Supermarkt ca. 250 m, Bäcker ca. 200 m, Bahnhof Ribnitz-Damgarten Ost ca. 900 m</li>
         </ul>
@@ -101,24 +107,39 @@ const questions = [
 
   <section class="section section--tint" aria-labelledby="preise-title">
     <div class="wrap">
-      <h2 id="preise-title">Preis und Ausstattung</h2>
+      <h2 id="preise-title">Wohnungen und Preise für Monteure</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr><th scope="col">Wohnung</th><th scope="col">Personen</th><th scope="col">Schlafen</th><th scope="col">Preis pro Nacht</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row"><a href={`/wohnungen/${inge.slug}/`}>{inge.name}</a><br /><span class="sub">Küche, Duschbad, kein Wohnzimmer</span></th>
+            <tr class="featured">
+              <th scope="row">
+                <span class="badge">Empfehlung für Monteure</span><br />
+                <a href={`/wohnungen/${inge.slug}/`}>{inge.name}</a><br /><span class="sub">2 separate Zimmer, Küche und Duschbad gemeinsam</span>
+              </th>
               <td>1–{inge.maxGuests}</td>
-              <td>2 Schlafzimmer mit je 2 Betten</td>
-              <td>{inge.pricePerNight} € ({inge.priceBasis})</td>
+              <td>2 Zimmer mit je 2 Betten</td>
+              <td><strong>{inge.pricePerNight} €</strong> ({inge.priceBasis})</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href={`/wohnungen/${christel.slug}/`}>{christel.name}</a><br /><span class="sub">ca. {christel.areaM2} m², Schlafzimmer, Wohnzimmer, eigene Küche</span></th>
+              <td>1–{christel.maxGuests}</td>
+              <td>2 Betten + {christel.extraBeds} Aufbettungen</td>
+              <td>{christel.pricePerNight} € (1–2 Pers.), je Aufbettung + {extraBedPerNight} €</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href={`/wohnungen/${bungalow.slug}/`}>{bungalow.name}</a><br /><span class="sub">ca. {bungalow.areaM2} m², Wohn-/Schlafraum, Küchenzeile</span></th>
+              <td>1–{bungalow.maxGuests}</td>
+              <td>Doppelbett</td>
+              <td>{bungalow.pricePerNight} €</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="note">
-        Endreinigung einmalig {inge.cleaningFee} €. {site.vatNote} Handtücher bitte mitbringen. Für längere Einsätze rufen
+        Endreinigung einmalig {inge.cleaningFee} € pro Wohnung. {site.vatNote} Handtücher bitte mitbringen. Für längere Einsätze rufen
         Sie uns einfach an – wir besprechen alles persönlich. <a href={`/wohnungen/${inge.slug}/`}>Alle Fotos der Ferienwohnung Inge ›</a>
       </p>
     </div>
@@ -219,6 +240,22 @@ const questions = [
     font-weight: 400;
     font-size: 0.88rem;
     color: var(--muted);
+  }
+  .featured > * {
+    background: var(--cream-50);
+  }
+  .featured th {
+    border-left: 4px solid var(--accent);
+  }
+  .badge {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--caramel-700);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
   }
   .note {
     margin-top: 1rem;

@@ -23,8 +23,8 @@ const minPrice = Math.min(...flats.map((f) => f.pricePerNight));
       <p class="lead">
         Wir vermieten drei Ferienwohnungen in zentraler Lage – ca. {site.distanceToBalticKm} km von der Ostsee entfernt.
         Alle sind voll ausgestattet, Bettwäsche ist im Preis enthalten. Beruflich unterwegs? Die
-        <a href="/wohnungen/inge/">Ferienwohnung Inge</a> mit zwei Schlafzimmern eignet sich auch als
-        <a href="/monteurwohnung/">Monteurwohnung</a>.
+        <a href="/wohnungen/inge/">Ferienwohnung Inge</a> mit zwei separaten Zimmern ist ideal für Monteure – alle
+        Infos auf unserer Seite <a href="/monteurwohnung/">Monteurwohnung</a>.
       </p>
       <div class="flats">
         {flats.map((flat) => <FlatCard flat={flat} image={photos[flat.slug].cover} headingLevel="h2" />)}

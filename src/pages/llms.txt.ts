@@ -27,7 +27,7 @@ export const GET: APIRoute = () => {
         }), Endreinigung ${f.cleaningFee} €. ${f.short}`,
     ),
     `- [Preise im Überblick](${u('/wohnungen/')})`,
-    `- [Monteurwohnung](${u('/monteurwohnung/')}): ${flats.filter((f) => f.forWorkers).map((f) => f.name).join(', ')} für Monteure, Handwerker und Berufspendler – bis ${Math.max(...flats.filter((f) => f.forWorkers).map((f) => f.maxGuests))} Personen, eigene Küche, ca. 31 km bis Rostock`,
+    `- [Monteurwohnung](${u('/monteurwohnung/')}): für Monteure und Handwerker – empfohlen ${flats.filter((f) => f.forWorkers).map((f) => f.name).join(', ')} (separate Zimmer, Küche und Bad gemeinsam), dazu die übrigen Wohnungen; zusammen bis ${flats.reduce((n, f) => n + f.maxGuests, 0)} Personen, ca. 31 km bis Rostock`,
     '',
     '## Anfrage & Anfahrt',
     '',
